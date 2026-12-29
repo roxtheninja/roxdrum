@@ -1,0 +1,107 @@
+# Builds ROXDRUM for the FM-1: the source it is built from, with ROXDRUM's files (roxdrum-source.zip) over it.
+# The firmware is under "Artifacts" of the run; with Pages on (Settings > Pages > Source: GitHub Actions), the installer is at
+# https://YOUR-NAME.github.io/YOUR-REPOSITORY/
+name: ROXDRUM
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: roxdrum
+  cancel-in-progress: true
+
+jobs:
+  firmware:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+
+      - name: The source
+        run: |
+          set -euo pipefail
+          z=$(find . -name roxdrum-source.zip -not -path './.git/*' | head -1)
+          [ -n "$z" ] || { echo "::error::roxdrum-source.zip is not in this repository: upload it (Add file > Upload files)"; exit 1; }
+          git clone -q https://github.com/alb-bis/MemCard rox
+          git -C rox checkout -q 418dedbe913fc88017908e273105be58b53c4bb6
+          git -C rox submodule update -q --init --recursive
+          unzip -qo "$z" -d rox
+          sed -i "s#^repo = .*#repo = \"https://github.com/$GITHUB_REPOSITORY\"#; s#^install = .*#install = \"https://github.com/$GITHUB_REPOSITORY\"#" rox/app/fm1.toml
+
+      - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
+        with:
+          enable-cache: false
+
+      - name: ffmpeg (for the samples)
+        run: sudo apt-get update -q && sudo apt-get install -qy ffmpeg
+
+      - name: Python packages (uv.lock)
+        working-directory: rox/base
+        run: uv sync --frozen --group extras
+
+      - name: JieLi toolchain and SDK files
+        working-directory: rox
+        run: base/tools/setup_toolchain.sh --only jieli,ac79-sdk
+
+      - name: Build
+        working-directory: rox
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' app/app.h)
+          make() { base/.venv/bin/python base/tools/build.py app --release "$v" 2>&1 | tee -a ../build.log; }
+          cp app/loader/ldr_screen.c base/bsp/loader/ldr_screen.c      # what the FM-1 shows while it is installed
+          if ! make; then
+            echo "::warning::Again, with the plain install screen"
+            git -C base/bsp checkout -q -- loader/ldr_screen.c
+            make
+          fi
+          ls -la app/build/*.fwsc
+
+      - name: The build's messages, if it stopped
+        if: failure()
+        uses: actions/upload-artifact@v4
+        with:
+          name: build-log
+          path: build.log
+          if-no-files-found: ignore
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: roxdrum-firmware
+          path: rox/app/build/*.fwsc
+          if-no-files-found: error
+
+      - name: The installer's site
+        working-directory: rox
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' app/app.h)
+          mkdir -p app/build && rm -rf app/build/emu && cp -r prebuilt/emu app/build/emu
+          base/.venv/bin/python base/tools/make_site.py app "$(ls app/build/*.fwsc | head -1)" "$v" ../_site
+          cp docs/ROXDRUM-manual.pdf ../_site/
+          mkdir -p ../_site/manual
+          echo '<!DOCTYPE html><meta charset="utf-8"><title>ROXDRUM manual</title><meta http-equiv="refresh" content="0;url=../ROXDRUM-manual.pdf"><a href="../ROXDRUM-manual.pdf">The manual</a>' > ../_site/manual/index.html
+
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa   # v3.0.1
+        with:
+          path: _site
+
+  site:
+    needs: firmware
+    runs-on: ubuntu-24.04
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4
