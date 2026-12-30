@@ -27,7 +27,9 @@ jobs:
       - name: The source
         run: |
           set -euo pipefail
-          z=$(find . -name roxdrum-source.zip -not -path './.git/*' | head -1)
+          # each version has its own folder: the highest one is built
+          z=$(find . -name roxdrum-source.zip -not -path './.git/*' -print0 | while IFS= read -r -d '' f; do
+                printf '%s\t%s\n' "$(unzip -p "$f" app/app.h | sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p')" "$f"; done | sort -V | tail -1 | cut -f2-)
           [ -n "$z" ] || { echo "::error::roxdrum-source.zip is not in this repository: upload it (Add file > Upload files)"; exit 1; }
           git clone -q https://github.com/alb-bis/MemCard rox
           git -C rox checkout -q 418dedbe913fc88017908e273105be58b53c4bb6

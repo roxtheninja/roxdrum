@@ -1,2 +1,9 @@
 # roxdrum
 Groovebox for music making.
+
+## Versions
+
+- **[Roxdrum 1.9.0](Roxdrum%201.9.0)**: the one that is built and that the install page offers.
+- **1.8.1**: `roxdrum-source.zip`, here at the top, as it was.
+
+Each new version goes in a folder of its own; GitHub builds the highest one.
