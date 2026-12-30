@@ -4,3 +4,5 @@
 - A saved project shows the name of the song it began as, with its tempo under it.
 
 It includes the fixes of 1.9.2 and 1.9.3: whole pads, less work for the processor, and breaks that load whole.
+
+Tested on a real FM-1.

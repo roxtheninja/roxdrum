@@ -1,0 +1,25 @@
+# a project saved by 1.2, when BREAK and PADS were steps: they come as takes, and the rest as it was
+wait 2500
+expect bare 1
+tap SAVE
+wait 800
+oldsave
+reboot
+wait 2500
+expect pt_n 2
+expect pt_bars 4
+expect pt_at0 16
+expect pt_len0 32
+expect pt_deg0 5
+expect pt_at1 48
+expect pt_len1 16
+expect bt_hits 2
+expect brk0 6
+expect brk0_fl 1
+expect bt_cells 3
+expect bt_bars 2
+tap HOME
+tap HOME
+expect steps 0
+tap PLAY
+wait 1000

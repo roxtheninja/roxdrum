@@ -1,4 +1,5 @@
-# Builds ROXDRUM for the FM-1: the source it is built from, with ROXDRUM's files (roxdrum-source.zip) over it.
+# Builds ROXDRUM for the FM-1 from source/, with fm1-base (the platform) at the commit it was made with. A tag vX.Y.Z also makes the
+# release, with the package and its checksum. (Up to 1.9.4 it was built from the newest roxdrum-source.zip: those stay in their folders.)
 # The firmware is under "Artifacts" of the run; with Pages on (Settings > Pages > Source: GitHub Actions), the installer is at
 # https://YOUR-NAME.github.io/YOUR-REPOSITORY/
 name: ROXDRUM
@@ -6,13 +7,14 @@ name: ROXDRUM
 on:
   push:
     branches: [main, master]
+    tags: ["v*"]
   workflow_dispatch:
 
 permissions:
   contents: read
 
 concurrency:
-  group: roxdrum
+  group: roxdrum-${{ github.ref }}
   cancel-in-progress: true
 
 jobs:
@@ -27,14 +29,10 @@ jobs:
       - name: The source
         run: |
           set -euo pipefail
-          # each version has its own folder: the highest one is built
-          z=$(find . -name roxdrum-source.zip -not -path './.git/*' -print0 | while IFS= read -r -d '' f; do
-                printf '%s\t%s\n' "$(unzip -p "$f" app/app.h | sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p')" "$f"; done | sort -V | tail -1 | cut -f2-)
-          [ -n "$z" ] || { echo "::error::roxdrum-source.zip is not in this repository: upload it (Add file > Upload files)"; exit 1; }
-          git clone -q https://github.com/alb-bis/MemCard rox
-          git -C rox checkout -q 418dedbe913fc88017908e273105be58b53c4bb6
-          git -C rox submodule update -q --init --recursive
-          unzip -qo "$z" -d rox
+          git clone -q https://github.com/charlesvestal/fm1-base base
+          git -C base checkout -q a62027dd80f663e1bec8e22662c8343872d76cb8
+          git -C base submodule update -q --init --recursive
+          cp -r source rox && mv base rox/base
           sed -i "s#^repo = .*#repo = \"https://github.com/$GITHUB_REPOSITORY\"#; s#^install = .*#install = \"https://github.com/$GITHUB_REPOSITORY\"#" rox/app/fm1.toml
 
       - uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d   # v10.4.0
@@ -96,6 +94,7 @@ jobs:
           path: _site
 
   site:
+    if: github.ref_type == 'branch'
     needs: firmware
     runs-on: ubuntu-24.04
     permissions:
@@ -107,3 +106,27 @@ jobs:
     steps:
       - id: deployment
         uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e   # v4
+
+  release:
+    if: github.ref_type == 'tag'
+    needs: firmware
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1   # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/download-artifact@v4
+        with:
+          name: roxdrum-firmware
+          path: out
+      - name: Release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' source/app/app.h)
+          [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::the tag is $GITHUB_REF_NAME, the source is $v"; exit 1; }
+          cd out && f=$(ls *.fwsc) && [ "$(ls *.fwsc | wc -l)" = 1 ] && sha256sum "$f" > SHA256SUMS.txt && cd ..
+          gh release create "$GITHUB_REF_NAME" "out/$f" out/SHA256SUMS.txt source/docs/ROXDRUM-manual.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --title "ROXDRUM $v" --notes-file "Roxdrum $v/README.md"

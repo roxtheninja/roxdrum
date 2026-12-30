@@ -1,0 +1,23 @@
+# ROXDRUM: build settings (base/tools/build.py app)
+name = "ROXDRUM"
+id_prefix = "FM-1_6977"
+usb_manufacturer = "ROXDRUM"
+usb_product = "ROXDRUM FM-1"
+o2 = []
+words = "words.tsv"
+ble = false
+companion = true
+midi_stamp = true                 # the clock that comes is timed where it lands
+font_trim = true                  # the platform's own lettering, packed: the same pixels, 30 KB less
+font_pack = true
+app_end = 0xA0000                 # up to the user breaks (0xA0000..0xD5FFF): 634,812 B for app.bin instead of 581,564
+gen = ["tools/samples.py {gen}/samples.h"]
+tagline = "live techno and jungle groovebox"
+repo = "https://github.com/YOUR-NAME/roxdrum"
+install = "https://github.com/YOUR-NAME/roxdrum"
+screenshot = "docs/img/roxdrum.png"
+licence = "GPL-3.0-only"
+author = "ROXDRUM"
+description = "Breaks, pads, bass and an 808 / 909 drum machine, for playing live."
+tags = ["sampler", "ambient"]
+credits = "What it is built from is on the last page of the manual."
