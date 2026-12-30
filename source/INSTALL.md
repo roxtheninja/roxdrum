@@ -1,11 +1,11 @@
 ```
-ROXDRUM 1.9.4 for the M-VAVE FM-1
+ROXDRUM 1.9.5 for the M-VAVE FM-1
 =================================
 
 READ THIS FIRST
   This zip does not hold a ready-made .fwsc file: the FM-1's compiler could not be used where ROXDRUM was made, so it has
   never been compiled for the chip. GitHub does it for you, free. You get your own web page with an Install button.
-  Version 1.9.4 has been tested on a real FM-1. You install it at your own risk.
+  ROXDRUM has been tested on a real FM-1. You install it at your own risk.
 
 WHAT IS HERE
   ROXDRUM-manual.pdf                    every page and control

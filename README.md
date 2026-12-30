@@ -10,7 +10,8 @@ chord pads that you play and loop, with build-ups, sixteen effects, four version
 - **[The manual](https://roxtheninja.github.io/roxdrum/ROXDRUM-manual.pdf)** (PDF, 22 pages)
 - [Releases](https://github.com/roxtheninja/roxdrum/releases): the package and its checksum
 
-Version 1.9.4 has been tested on a real FM-1. You install it at your own risk; the install page can put M-VAVE's own firmware back.
+Tested on a real FM-1. You install it at your own risk; the install page can put M-VAVE's own firmware back. **Back up first** what another firmware has
+saved: ROXDRUM does not read it, and may write over it.
 
 ## The source
 
@@ -19,7 +20,8 @@ Everything is in [`source/`](source): the firmware in `source/app`, the sounds i
 
 ## Versions
 
-- **1.9.4**: `source/`, and [Roxdrum 1.9.4](Roxdrum%201.9.4)
+- **1.9.5**: `source/`, and [Roxdrum 1.9.5](Roxdrum%201.9.5)
+- [Roxdrum 1.9.4](Roxdrum%201.9.4)
 - [Roxdrum 1.9.3](Roxdrum%201.9.3)
 - [Roxdrum 1.9.2](Roxdrum%201.9.2)
 - [Roxdrum 1.9.1](Roxdrum%201.9.1)

@@ -9,7 +9,7 @@
   "devices": [
     "m-vave-fm-1"
   ],
-  "sounds": "CC0 from freesound.org, drums rendered from X0X (GPL-3.0), and free samples supplied by the author: see source/samples/CREDITS.md",
+  "sounds": "licensed: breaks and effects from freesound.org and the author, drums rendered from X0X, listed in source/samples/CREDITS.md, CC0 and GPL-3.0",
   "image": "docs/roxdrum-screen.png",
   "color": "#1E96FF",
   "play": "https://roxtheninja.github.io/roxdrum/emu/",

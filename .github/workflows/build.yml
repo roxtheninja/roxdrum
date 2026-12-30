@@ -129,4 +129,9 @@ jobs:
           v=$(sed -n 's/^#define APP_VERSION "\(.*\)"/\1/p' source/app/app.h)
           [ "v$v" = "$GITHUB_REF_NAME" ] || { echo "::error::the tag is $GITHUB_REF_NAME, the source is $v"; exit 1; }
           cd out && f=$(ls *.fwsc) && [ "$(ls *.fwsc | wc -l)" = 1 ] && sha256sum "$f" > SHA256SUMS.txt && cd ..
+          # the release may have been written by hand already, which is what made the tag
+          if gh release view "$GITHUB_REF_NAME" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release upload "$GITHUB_REF_NAME" "out/$f" out/SHA256SUMS.txt source/docs/ROXDRUM-manual.pdf --repo "$GITHUB_REPOSITORY" --clobber
+            exit 0
+          fi
           gh release create "$GITHUB_REF_NAME" "out/$f" out/SHA256SUMS.txt source/docs/ROXDRUM-manual.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --title "ROXDRUM $v" --notes-file "Roxdrum $v/README.md"

@@ -1,6 +1,6 @@
 # ROXDRUM: build settings (base/tools/build.py app)
 name = "ROXDRUM"
-id_prefix = "FM-1_6977"
+id_prefix = "FM-1_69"
 usb_manufacturer = "ROXDRUM"
 usb_product = "ROXDRUM FM-1"
 o2 = []
