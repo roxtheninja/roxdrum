@@ -7,7 +7,7 @@ chord pads that you play and loop, with build-ups, sixteen effects, four version
 
 - **[Install it](https://roxtheninja.github.io/roxdrum/install/)** from Chrome or Edge, with the FM-1 connected by USB
 - **[Try it in the browser](https://roxtheninja.github.io/roxdrum/emu/)**
-- **[The manual](https://roxtheninja.github.io/roxdrum/ROXDRUM-manual.pdf)** (PDF, 22 pages)
+- **[The manual](https://roxtheninja.github.io/roxdrum/ROXDRUM-manual.pdf)** (PDF, 23 pages)
 - [Releases](https://github.com/roxtheninja/roxdrum/releases): the package and its checksum
 
 Tested on a real FM-1. You install it at your own risk; the install page can put M-VAVE's own firmware back. **Back up first** what another firmware has
