@@ -5,6 +5,7 @@ expect glue_db10 0
 tap PLAY
 wait 6000
 expect glue_db10 >3
+expect side <101
 tap EDIT
 press SEL
 turn K3 15
@@ -33,4 +34,5 @@ expect glue 0
 tap PLAY
 wait 3000
 expect glue_db10 0
+expect side 100
 shot mix-off

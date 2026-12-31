@@ -1459,9 +1459,10 @@ static void engine_frame(float *outl, float *outr)
     for (int i = 0; i < NT && (FX_KEEP >> FX_CYMBAL & 1u); i++) if (fxg[i][FX_CYMBAL] > cg) cg = fxg[i][FX_CYMBAL];
     if (FX_KEEP >> FX_CYMBAL & 1u) cymbal_frame(spb, cg, &cl, &cr);
     else (void)cg;
-    float l = bl + pl + ql + sl + cl + gl, r = br + pr + qr + sr + cr + gr;
+    const float side = glue_side(dk, bl, spb);
+    float l = bl * glue_bk + (pl + ql + sl + cl) * side + gl, r = br * glue_bk + (pr + qr + sr + cr) * side + gr;
     const float up = live_build(&l, &r);                     /* the tails go on when it cuts */
-    l += e * 0.7f + wl * wet + up; r += e * 0.7f + wr * wet + up;
+    l += (e * 0.7f + wl * wet) * side + up; r += (e * 0.7f + wr * wet) * side + up;
     static lfilt_t mf = {.pos = 50.0f};
     lf_run(&mf, (float)lv_filt, &l, &r);
     static float dc[2];                      /* what does not move (a short slice held, a drive) is not sound: out, under 5 Hz */

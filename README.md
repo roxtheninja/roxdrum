@@ -20,7 +20,8 @@ Everything is in [`source/`](source): the firmware in `source/app`, the sounds i
 
 ## Versions
 
-- **1.9.7**: `source/`, and [Roxdrum 1.9.7](Roxdrum%201.9.7): the pads have names of their own
+- **1.9.8**: `source/`, and [Roxdrum 1.9.8](Roxdrum%201.9.8): GLUE pumps with the kick, and no clicks
+- [Roxdrum 1.9.7](Roxdrum%201.9.7): the pads have names of their own
 - [Roxdrum 1.9.6](Roxdrum%201.9.6): GLUE, a compressor on the mix
 - [Roxdrum 1.9.5](Roxdrum%201.9.5)
 - [Roxdrum 1.9.4](Roxdrum%201.9.4)

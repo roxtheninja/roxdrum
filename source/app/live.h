@@ -8,6 +8,7 @@ static volatile uint8_t shot_vol = 50, main_vol = 70;    /* the mixer: the one-s
 #define GLUE_DEF 40
 static volatile uint8_t glue = GLUE_DEF;                 /* the compressor on the whole: 0 is not there at all */
 static volatile float glue_gr;                           /* what it takes away, in dB: for the mixer's lamps */
+static float glue_am, glue_sc = 1.0f;                    /* GLUE as it is now, gliding to the knob; the kick's gap, a gain */
 static float lv_g[NLM] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, lv_cg = 1.0f;
 static volatile float lv_pk[NLM];                        /* the meters */
 
@@ -55,14 +56,42 @@ static void lf_run(lfilt_t *f, float to, float *l, float *r)     /* the DJ filte
     }
 }
 
+/* and its sidechain, the pump of house and techno. At each hit of the drums' kick the rest gives way, 4 dB at 40 and 8 at 100, and
+ * comes back in time, within the beat; the kick stays as it is, and the break, which has hits of its own, gives six tenths. One that is not
+ * heard (muted, or its level down) moves nothing. For jungle, the lows of the break do the same to all that is not break or drums */
+#ifndef SIDE_BK
+#define SIDE_BK 5.0f
+#endif
+static float glue_bk = 1.0f;                             /* what the break's own gain is */
+static inline float glue_side(float kick, float brk, float spb)
+{
+    static float env, lev, k = 0.999f, lo, be;
+    static uint32_t hold;
+    static uint8_t seen;
+    if (glue_am == 0.0f) { env = lev = lo = be = 0.0f; seen = dr_seen[DR_BD]; glue_sc = glue_bk = 1.0f; return 1.0f; }
+    const float a = fm_fabsf(kick) * 8.0f, amt = glue_am * (0.0112f - 0.00005f * glue_am);
+    if (a > lev) lev = a < 1.0f ? a : 1.0f; else lev = flush(lev * 0.9998f);
+    if (seen != dr_seen[DR_BD]) { seen = dr_seen[DR_BD]; env = 1.0f; hold = 330u; k = 1.0f - 1.0f / (spb * 1.2f); }
+    else if (hold) hold--;
+    else env = flush(env * k);
+    lo = flush(lo + (brk - lo) * 0.028f);                /* the break under 100 Hz */
+    if (!(lo > -99.0f && lo < 99.0f)) lo = be = 0.0f;
+    const float b = fm_fabsf(lo);
+    be = flush(be + (b - be) * (b > be ? 0.03f : 0.0007f));
+    const float d = env * lev, bd = fm_clampf(be * SIDE_BK, 0.0f, 0.7f);
+    glue_bk += (1.0f - 0.6f * amt * d - glue_bk) * 0.02f;
+    glue_sc += (1.0f - amt * (d > bd ? d : bd) - glue_sc) * 0.02f;
+    return glue_sc;
+}
+
 /* GLUE: one gain for both sides and for everything, so that the parts move together. It hears the lows less than the rest, lets the
  * attacks through (12 ms), and comes back in two speeds: soon after a hit, slowly after a loud passage. The level it takes is given back.
  * Worked out every sixteen samples, and in between the gain goes in a straight line */
 static inline float glue_run(float l, float r)
 {
-    static float lo, sum, g = 1.0f, dg, am, fast, held;
+    static float lo, sum, g = 1.0f, dg, fast, held, soft;
     static uint32_t n;
-    if (!glue && am == 0.0f) return 1.0f;
+    if (!glue && glue_am == 0.0f) return 1.0f;
     lo += ((l + r) * 0.35f - lo) * 0.026f;               /* seven tenths of what is under 90 Hz */
     const float a = l - lo, b = r - lo;
     sum += a * a + b * b;
@@ -70,19 +99,19 @@ static inline float glue_run(float l, float r)
     if (++n & 15u) return g;
     const float p = sum * (1.0f / 32.0f);
     sum = 0.0f;
-    am += ((float)glue - am) * 0.03f;
-    if (!(p < 1000.0f && lo > -99.0f && lo < 99.0f && g > 0.0f && g < 9.0f)) { lo = fast = held = dg = 0.0f; g = 1.0f; return g; }      /* not a number: it begins again */
-    if (!glue && am < 0.2f) { am = lo = fast = held = dg = glue_gr = 0.0f; g = 1.0f; return g; }
+    glue_am += ((float)glue - glue_am) * 0.03f;
+    if (!(p < 1000.0f && lo > -99.0f && lo < 99.0f && g > 0.0f && g < 9.0f)) { lo = fast = held = soft = dg = 0.0f; g = 1.0f; return g; }      /* not a number: it begins again */
+    if (!glue && glue_am < 0.2f) { glue_am = lo = fast = held = soft = dg = glue_gr = 0.0f; g = 1.0f; return g; }
     lo = flush(lo);
-    const float over = 3.0103f * fm_log2f(p + 1.0e-9f) - (-11.0f - 0.10f * am);
+    const float over = 3.0103f * fm_log2f(p + 1.0e-9f) - (-11.0f - 0.13f * glue_am);
     float want = over <= -4.0f ? 0.0f : over < 4.0f ? (over + 4.0f) * (over + 4.0f) * 0.0625f : over;      /* a soft knee of 8 dB */
     want *= 0.6f;                                        /* 2.5 : 1 */
     if (want > 12.0f) want = 12.0f;
     fast = flush(fast + (want - fast) * (want > fast ? 0.06f : 0.006f));
     held = flush(held + (want - held) * (want > held ? 0.002f : 0.0008f));
-    const float gr = fast > held ? fast : held;
-    glue_gr = gr;
-    dg = (fm_exp2f((am * (0.062f - 0.00017f * am) - gr) * 0.16609640f) - g) * (1.0f / 16.0f);
+    soft = flush(soft + ((fast > held ? fast : held) - soft) * 0.15f);      /* rounded once more: a corner in the gain is a click on a low note */
+    glue_gr = soft;
+    dg = (fm_exp2f((glue_am * (0.085f - 0.0003f * glue_am) - soft) * 0.16609640f) - g) * (1.0f / 16.0f);
     return g;
 }
 

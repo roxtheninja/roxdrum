@@ -50,7 +50,7 @@ static void look_tick(void)
     for (int i = 0; i < NLM; i++) {
         const float v = fm_clampf(fm_sqrtf(fm_clampf(lv_pk[i], 0.0f, 1.0f) * 1.25f), 0.0f, 1.0f);      /* closer to how loud it is heard */
         lk.lv[i] = v > lk.lv[i] ? ease(lk.lv[i], v, k * 3.0f) : ease(lk.lv[i], v, k * 0.6f);
-        if (!i) lk.gr = ease(lk.gr, glue_gr, k * (glue_gr > lk.gr ? 3.0f : 1.0f));
+        if (!i) { const float gr = glue_gr + (1.0f - glue_sc) * 10.0f; lk.gr = ease(lk.gr, gr, k * (gr > lk.gr ? 6.0f : 2.0f)); }
         lk.pk[i] = lk.lv[i] > lk.pk[i] ? lk.lv[i] : lk.pk[i] - (float)ms * 0.0005f;
         if (lk.pk[i] < 0.0f) lk.pk[i] = 0.0f;
     }

@@ -1,7 +1,7 @@
 # ROXDRUM
 
 A groovebox for playing techno, jungle and ambient live on the M-VAVE FM-1. Blue on black; the lettering is Tektur, Anton and Barlow Semi Condensed (OFL 1.1).
-Tested on a real FM-1 (1.9.4, December 2026); GLUE, since 1.9.6, in the simulator so far. CPU PEAK and DROPOUTS are on GLO, twice.
+Tested on a real FM-1 (1.9.4, December 2026); GLUE's sidechain, new in 1.9.8, in the simulator so far. CPU PEAK and DROPOUTS are on GLO, twice.
 
 ## What is new
 
@@ -53,7 +53,7 @@ Tested on a real FM-1 (1.9.4, December 2026); GLUE, since 1.9.6, in the simulato
   chord from it. Your bass lines are single notes of the scale and stay in the key (black 9 on BASS: or move with the pads).
   The chords and slices of an old save become steps (its tracker's bass and pad rows do not).
 - **Mixer** (EDIT; twice: the equalizer): K1-K4 break, pads, bass, drums; SEL + K1 one-shots, SEL + K2 main, SEL + K3 GLUE, a compressor on
-  the whole that makes the parts move together (0: off; the lamps by MAIN show what it holds back); white keys 1-5 mute.
+  the whole that makes the parts move together, with a sidechain from the drums' kick and from the lows of the break (0: off; the lamps by MAIN show what it holds back); white keys 1-5 mute.
 - **BREAK, played.** The white keys are the break's sixteen slices, on the grid (ALGORITHM: SNAP 1/16, 1/8, off); a tap plays a slice and the break goes on from
   there until the bar line; held, it loops, and K1-K4 are that key's own loop, pitch, start and mode (SEL: reset). Black 1-10, while held: rolls of 1/8, 1/16
   and 1/32, reverse, glitch, half speed, tape stop, gate, random, dub; 11 erases. K3 is CHAOS. REC writes slices and black keys, a sixteenth at a time, in a

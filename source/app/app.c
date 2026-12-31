@@ -148,6 +148,14 @@ static void guard_step(uint32_t ticks, uint32_t n)
 }
 
 #include "midi.h"
+/* the last fifth before the top bends instead of being cut off: with MASTER high the loud hits get rounder, and do not click */
+static inline float top(float x)
+{
+    const float a = fm_fabsf(x);
+    if (a <= 6700000.0f) return x;
+    const float o = a - 6700000.0f, y = 6700000.0f + o * 1680000.0f / (o + 1680000.0f);
+    return x < 0.0f ? -y : y;
+}
 void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
 {
     ck_block();
@@ -160,11 +168,12 @@ void app_render(int32_t *lr, uint32_t n, uint32_t master_q12)
         if ((half ^= 1u)) {                    /* one sample computed out of two: interpolated */
             float nl, nr;
             engine_frame(&nl, &nr);
+            nl = top(nl * g); nr = top(nr * g);
             l = (pl + nl) * 0.5f; r = (pr + nr) * 0.5f;
             pl = nl; pr = nr;
         }
-        lr[2 * i] = clamp((int32_t)(l * g), -8388607, 8388607);
-        lr[2 * i + 1] = clamp((int32_t)(r * g), -8388607, 8388607);
+        lr[2 * i] = clamp((int32_t)l, -8388607, 8388607);
+        lr[2 * i + 1] = clamp((int32_t)r, -8388607, 8388607);
     }
     guard_step(plat_ticks24() - t0, n);
 }
@@ -1835,7 +1844,7 @@ static int bt_note(int k) { const int i = bl_at(&bul[0], k); return i < 0 ? BU_N
 int app_expect(const char *what, int *got)   /* the drums, for the tests */
 {
     if (!strcmp(what, "dr_pat")) *got = dr_pat;
-    else if (!strcmp(what, "glue")) *got = glue; else if (!strcmp(what, "glue_db10")) *got = (int)(glue_gr * 10.0f);
+    else if (!strcmp(what, "glue")) *got = glue; else if (!strcmp(what, "glue_db10")) *got = (int)(glue_gr * 10.0f); else if (!strcmp(what, "side")) *got = (int)(glue_sc * 100.0f + 0.5f);
     else if (!strcmp(what, "dr_next")) *got = dr_next;
     else if (!strcmp(what, "dr_page")) *got = ui.page == PG_DRUM;
     else if (!strcmp(what, "dr_kick_on")) *got = (int)(dpat[dr_next][DR_BD].on & 0xFFFFu);
