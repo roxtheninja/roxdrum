@@ -1,5 +1,5 @@
 ```
-ROXDRUM 1.9.5 for the M-VAVE FM-1
+ROXDRUM 1.9.6 for the M-VAVE FM-1
 =================================
 
 READ THIS FIRST

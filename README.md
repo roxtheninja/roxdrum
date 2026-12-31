@@ -20,7 +20,8 @@ Everything is in [`source/`](source): the firmware in `source/app`, the sounds i
 
 ## Versions
 
-- **1.9.5**: `source/`, and [Roxdrum 1.9.5](Roxdrum%201.9.5)
+- **1.9.6**: `source/`, and [Roxdrum 1.9.6](Roxdrum%201.9.6): GLUE, a compressor on the mix
+- [Roxdrum 1.9.5](Roxdrum%201.9.5)
 - [Roxdrum 1.9.4](Roxdrum%201.9.4)
 - [Roxdrum 1.9.3](Roxdrum%201.9.3)
 - [Roxdrum 1.9.2](Roxdrum%201.9.2)

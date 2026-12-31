@@ -1467,7 +1467,7 @@ static void engine_frame(float *outl, float *outr)
     static float dc[2];                      /* what does not move (a short slice held, a drive) is not sound: out, under 5 Hz */
     dc[0] = flush(dc[0] + (l - dc[0]) * 0.0014f); dc[1] = flush(dc[1] + (r - dc[1]) * 0.0014f);
     l -= dc[0]; r -= dc[1];
-    { float mg = sm_v[SM_MAIN] * (1.0f / 70.0f); l *= mg; r *= mg; }
+    { float mg = sm_v[SM_MAIN] * (1.0f / 70.0f) * glue_run(l, r); l *= mg; r *= mg; }
     *outl = l / (1.0f + 0.25f * fm_fabsf(l));
     *outr = r / (1.0f + 0.25f * fm_fabsf(r));
     if (st.playing) {

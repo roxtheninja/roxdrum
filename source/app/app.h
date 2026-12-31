@@ -8,7 +8,7 @@
 #define APP_SPLASH_RGB RGB(0, 110, 255)
 #define APP_BLOCK 256u
 #define APP_BIG_FONT FONT_M               /* the platform's own screens: the smaller of its two big faces */
-#define APP_VERSION "1.9.5"
+#define APP_VERSION "1.9.6"
 #define APP_SPLASH                        /* a plain screen until the app's own intro, which has sound */
 void app_splash(void);
 

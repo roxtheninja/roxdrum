@@ -5,6 +5,7 @@ static struct {
     uint8_t flash[NDR], seen[NDR], shot[NSHOTS];      /* the light of each hit, going out */
     uint8_t glow[2][48];                     /* the pianos' keys: they light at once and go out slowly */
     float lv[NLM], pk[NLM];                  /* the levels, and their peaks, 0..1 */
+    float gr;                                /* what GLUE holds back, dB */
     float up, ph;                            /* the sea: how high, how far */
     float dial[4]; uint8_t dial_pg;          /* the needles */
     float rot, road, sp, curve;                  /* what turns, how far the track has run, how it bends */
@@ -49,6 +50,7 @@ static void look_tick(void)
     for (int i = 0; i < NLM; i++) {
         const float v = fm_clampf(fm_sqrtf(fm_clampf(lv_pk[i], 0.0f, 1.0f) * 1.25f), 0.0f, 1.0f);      /* closer to how loud it is heard */
         lk.lv[i] = v > lk.lv[i] ? ease(lk.lv[i], v, k * 3.0f) : ease(lk.lv[i], v, k * 0.6f);
+        if (!i) lk.gr = ease(lk.gr, glue_gr, k * (glue_gr > lk.gr ? 3.0f : 1.0f));
         lk.pk[i] = lk.lv[i] > lk.pk[i] ? lk.lv[i] : lk.pk[i] - (float)ms * 0.0005f;
         if (lk.pk[i] < 0.0f) lk.pk[i] = 0.0f;
     }
@@ -903,7 +905,14 @@ static SMALL void draw_mix(int32_t o)              /* five channels and the whol
         if (i < NLM) {                       /* the meter: lamps, and where it has been */
             const int n = off ? 0 : (int)(lk.lv[i] * 25.0f + 0.5f), top = (int)(lk.pk[i] * 25.0f + 0.5f);
             for (int k = 0; k < 25; k++) box(x + 23, o + 166 - k * 5, 8, 4, k < n ? heat((uint32_t)k * 32u / 24u) : k == top - 1 && !off ? HI : DIM1);
-        } else for (int k = 0; k < 5; k++) star(x + 27, o + 56 + k * 25, HI, 6u + beat_glow() / 3u);
+        } else {                             /* MAIN: what GLUE holds back, half a dB a lamp, from the top */
+            const int n = (int)(lk.gr * 2.0f + 0.5f);
+            for (int k = 0; k < 25; k++) box(x + 23, o + 46 + k * 5, 8, 4, k < n ? ICE : DIM1);
+            num(t, glue);
+            chip(x, o + 203, 34, 23, PAN0);
+            center(x, o + 204, 34, &FONT_XS, "GLUE", glue ? HI : TFAINT); center(x, o + 214, 34, &FONT_XS, glue ? t : "OFF", glue ? C_WHITE : TFAINT);
+            ps_text(x, o + 229, &FONT_XS, "S+K3", TFAINT);
+        }
         ps_text(x, o + 175, &FONT_XS, N[i], off ? TFAINT : INK);
         if (i < NLM) { chip(x, o + 190, 33, 15, lit ? ICE : PAN0); center(x, o + 192, 33, &FONT_XS, "MUTE", lit ? C_BLACK : TFAINT); emblem(i < 4 ? i : 0, x + 16, o + 219, 7.0f + lk.lv[i] * 3.0f, (uint32_t)(lk.lv[i] * 32.0f), off ? LINE : HI); }
         ps_text(x, o + (i < NLM ? 229 : 190), &FONT_XS, K[i], TFAINT);

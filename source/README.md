@@ -1,7 +1,7 @@
 # ROXDRUM
 
 A groovebox for playing techno, jungle and ambient live on the M-VAVE FM-1. Blue on black; the lettering is Tektur, Anton and Barlow Semi Condensed (OFL 1.1).
-Tested on a real FM-1 (1.9.4, December 2026). CPU PEAK and DROPOUTS are on GLO, twice.
+Tested on a real FM-1 (1.9.4, December 2026); GLUE, new in 1.9.6, in the simulator so far. CPU PEAK and DROPOUTS are on GLO, twice.
 
 ## What is new
 
@@ -47,12 +47,13 @@ Tested on a real FM-1 (1.9.4, December 2026). CPU PEAK and DROPOUTS are on GLO, 
   play that engine. ENV: BREAK attack, decay, rate, pump (the kick ducks it); PADS attack, release, tone, pump; BASS cutoff, resonance,
   envelope, decay; DRUMS attack, decay, tune, punch. LFO: wobble (pitch), tremolo, rate, sweep (filter), in time with the song.
 - **SEL, tapped alone**: the knobs' second set stays until the next tap (held: only meanwhile). LIVE: the four levels. An engine: its other
-  four knobs. FX: the channel's filter, level, low, high. ENV: the LFO's, and the other way round. Mixer: one-shots, main, space, tempo.
+  four knobs. FX: the channel's filter, level, low, high. ENV: the LFO's, and the other way round. Mixer: one-shots, main, glue, tempo.
 - **Scale**: pads and bass share a key. SEL + PRESETS: minor, phrygian, dorian, harmonic minor, phrygian dominant, major, mixolydian; SEL +
   SELECT: the root. The white key D is always the root, every key is a note of the scale, and the chord type KEY builds each
   chord from it. Your bass lines are single notes of the scale and stay in the key (black 9 on BASS: or move with the pads).
   The chords and slices of an old save become steps (its tracker's bass and pad rows do not).
-- **Mixer** (EDIT; twice: the equalizer): K1-K4 break, pads, bass, drums; SEL + K1 one-shots, SEL + K2 main; white keys 1-5 mute.
+- **Mixer** (EDIT; twice: the equalizer): K1-K4 break, pads, bass, drums; SEL + K1 one-shots, SEL + K2 main, SEL + K3 GLUE, a compressor on
+  the whole that makes the parts move together (0: off; the lamps by MAIN show what it holds back); white keys 1-5 mute.
 - **BREAK, played.** The white keys are the break's sixteen slices, on the grid (ALGORITHM: SNAP 1/16, 1/8, off); a tap plays a slice and the break goes on from
   there until the bar line; held, it loops, and K1-K4 are that key's own loop, pitch, start and mode (SEL: reset). Black 1-10, while held: rolls of 1/8, 1/16
   and 1/32, reverse, glitch, half speed, tape stop, gate, random, dub; 11 erases. K3 is CHAOS. REC writes slices and black keys, a sixteenth at a time, in a

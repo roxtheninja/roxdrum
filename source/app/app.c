@@ -285,7 +285,7 @@ static struct saved {
     trk_t xtrk[NALL];                        /* added in 0.9.4: the tracker of each scene */
     int16_t lp_chord2[NLOOP];                /* added in 0.9.4: the loop's second layer of chords, and each layer's pad (a byte each) */
     uint8_t lp_pad[NLOOP], lp_pad2[NLOOP];
-    uint8_t keyv, arp;                       /* the key voice (0 none, else 1 + its number) and the arpeggiator */
+    uint8_t keyv, arp;                       /* 1 + GLUE (the key voice, long ago), and the arpeggiator */
 } sv;
 _Static_assert(sizeof(struct saved) <= PLAT_STORE_MAX, "the saved state must fit one object");
 
@@ -451,7 +451,7 @@ static SMALL void state_pack(void)                 /* everything, into sv and ds
         for (int k = 0; k < NAM; k++) am[k] = fx_am[i][k];
         for (int k = 0; k < NEQ; k++) q[k] = eq_v[i][k];
     }
-    sv.keyv = sv.arp = 0;
+    sv.keyv = (uint8_t)(glue + 1u); sv.arp = 0;      /* (free since the keys' voice went: 0 before 1.9.6) */
     sv.scn = st.scn_next; sv.pad = st.pad; sv.oct = st.oct; sv.vary = st.vary;
     sv.brk_vol = st.brk_vol; sv.pad_vol = st.pad_vol; sv.color = st.color; sv.motion = st.motion;
     for (int i = 0; i < NSHAPE; i++) sv.shape[i] = shape[i];
@@ -557,6 +557,7 @@ static void state_load(int n)                /* what sv holds, n bytes of it; no
     loop_org = xl ? sv.loop_org : 0;
     if (xl && !sv.loop_n) loop_bars = 16;
     loop_n = sv.loop_n;
+    if (n == (int)sizeof sv && dsv_ok && sv.keyv >= 1u && sv.keyv <= 101u) glue = (uint8_t)(sv.keyv - 1u);      /* (in MemCard's own saves this was the keys' voice) */
     int full = cur || n == v92 || n == v93;
     bass_oct = xl ? (int8_t)clamp(sv.bass_oct, -1, 1) : 0;
     for (int i = 0; i < (full ? NTS : 2); i++) {
@@ -1555,7 +1556,7 @@ static SMALL void input_run(void)
         knob(d3, &lv_echo, "ECHO");
         if (d4) tempo_turn(d4);
     } else if (ui.page == PG_MIX) {
-        if (alt) { knob(d1, &shot_vol, ""); knob(d2, &main_vol, ""); knob(d3, &st.space, "SPACE"); if (d4) tempo_turn(d4); }
+        if (alt) { knob(d1, &shot_vol, ""); knob(d2, &main_vol, ""); knob(d3, &glue, ""); if (d4) tempo_turn(d4); }
         else { knob(d1, &st.brk_vol, ""); knob(d2, &st.pad_vol, ""); knob(d3, &bass_vol, ""); knob(d4, &dr_vol, ""); }
     } else if (ui.page == PG_DRUM) {
         if (alt && dru.step < 0) {           /* all the drums */
@@ -1834,6 +1835,7 @@ static int bt_note(int k) { const int i = bl_at(&bul[0], k); return i < 0 ? BU_N
 int app_expect(const char *what, int *got)   /* the drums, for the tests */
 {
     if (!strcmp(what, "dr_pat")) *got = dr_pat;
+    else if (!strcmp(what, "glue")) *got = glue; else if (!strcmp(what, "glue_db10")) *got = (int)(glue_gr * 10.0f);
     else if (!strcmp(what, "dr_next")) *got = dr_next;
     else if (!strcmp(what, "dr_page")) *got = ui.page == PG_DRUM;
     else if (!strcmp(what, "dr_kick_on")) *got = (int)(dpat[dr_next][DR_BD].on & 0xFFFFu);

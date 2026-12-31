@@ -5,6 +5,9 @@ static volatile uint8_t lv_mute, lv_next, lv_wait;       /* a bit a channel: sil
 static volatile uint8_t lv_dnext, lv_dwait;              /* the same for the drums' tracks */
 static volatile uint8_t lv_filt = 50, lv_echo, lv_cut;   /* the master's DJ filter, its echo send; CUT is held */
 static volatile uint8_t shot_vol = 50, main_vol = 70;    /* the mixer: the one-shots, the whole */
+#define GLUE_DEF 40
+static volatile uint8_t glue = GLUE_DEF;                 /* the compressor on the whole: 0 is not there at all */
+static volatile float glue_gr;                           /* what it takes away, in dB: for the mixer's lamps */
 static float lv_g[NLM] = {1.0f, 1.0f, 1.0f, 1.0f, 1.0f}, lv_cg = 1.0f;
 static volatile float lv_pk[NLM];                        /* the meters */
 
@@ -18,7 +21,7 @@ static void live_stop(void) { bd_req = bd_on = 0; bd_p = 0.0f; lv_cut = 0; }
 static void live_init(void)
 {
     live_stop();
-    lv_mute = lv_wait = lv_dwait = 0; lv_filt = 50; lv_echo = 0; shot_vol = 50; main_vol = 70;
+    lv_mute = lv_wait = lv_dwait = 0; lv_filt = 50; lv_echo = 0; shot_vol = 50; main_vol = 70; glue = GLUE_DEF;
 }
 static void live_bar(void)                               /* a bar line has gone by */
 {
@@ -50,6 +53,37 @@ static void lf_run(lfilt_t *f, float to, float *l, float *r)     /* the DJ filte
         for (int n = 0; n < 2; n++) { f->z[c][n] = flush(f->z[c][n] + (v - f->z[c][n]) * f->k); v = high ? v - f->z[c][n] : f->z[c][n]; }
         *x[c] += (v - *x[c]) * mix;
     }
+}
+
+/* GLUE: one gain for both sides and for everything, so that the parts move together. It hears the lows less than the rest, lets the
+ * attacks through (12 ms), and comes back in two speeds: soon after a hit, slowly after a loud passage. The level it takes is given back.
+ * Worked out every sixteen samples, and in between the gain goes in a straight line */
+static inline float glue_run(float l, float r)
+{
+    static float lo, sum, g = 1.0f, dg, am, fast, held;
+    static uint32_t n;
+    if (!glue && am == 0.0f) return 1.0f;
+    lo += ((l + r) * 0.35f - lo) * 0.026f;               /* seven tenths of what is under 90 Hz */
+    const float a = l - lo, b = r - lo;
+    sum += a * a + b * b;
+    g += dg;
+    if (++n & 15u) return g;
+    const float p = sum * (1.0f / 32.0f);
+    sum = 0.0f;
+    am += ((float)glue - am) * 0.03f;
+    if (!(p < 1000.0f && lo > -99.0f && lo < 99.0f && g > 0.0f && g < 9.0f)) { lo = fast = held = dg = 0.0f; g = 1.0f; return g; }      /* not a number: it begins again */
+    if (!glue && am < 0.2f) { am = lo = fast = held = dg = glue_gr = 0.0f; g = 1.0f; return g; }
+    lo = flush(lo);
+    const float over = 3.0103f * fm_log2f(p + 1.0e-9f) - (-11.0f - 0.10f * am);
+    float want = over <= -4.0f ? 0.0f : over < 4.0f ? (over + 4.0f) * (over + 4.0f) * 0.0625f : over;      /* a soft knee of 8 dB */
+    want *= 0.6f;                                        /* 2.5 : 1 */
+    if (want > 12.0f) want = 12.0f;
+    fast = flush(fast + (want - fast) * (want > fast ? 0.06f : 0.006f));
+    held = flush(held + (want - held) * (want > held ? 0.002f : 0.0008f));
+    const float gr = fast > held ? fast : held;
+    glue_gr = gr;
+    dg = (fm_exp2f((am * (0.062f - 0.00017f * am) - gr) * 0.16609640f) - g) * (1.0f / 16.0f);
+    return g;
 }
 
 static void live_gains(void)                             /* the mutes, without clicks */
