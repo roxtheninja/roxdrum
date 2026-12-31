@@ -1,5 +1,5 @@
 # Builds ROXDRUM for the FM-1 from source/, with fm1-base (the platform) at the commit it was made with. A tag vX.Y.Z also makes the
-# release, with the package and its checksum. (Up to 1.9.4 it was built from the newest roxdrum-source.zip: those stay in their folders.)
+# release, with the package and its checksum. (Up to 1.9.4 it was built from the newest roxdrum-source.zip: those are in versions/.)
 # The firmware is under "Artifacts" of the run; with Pages on (Settings > Pages > Source: GitHub Actions), the installer is at
 # https://YOUR-NAME.github.io/YOUR-REPOSITORY/
 name: ROXDRUM
@@ -134,4 +134,4 @@ jobs:
             gh release upload "$GITHUB_REF_NAME" "out/$f" out/SHA256SUMS.txt source/docs/ROXDRUM-manual.pdf --repo "$GITHUB_REPOSITORY" --clobber
             exit 0
           fi
-          gh release create "$GITHUB_REF_NAME" "out/$f" out/SHA256SUMS.txt source/docs/ROXDRUM-manual.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --title "ROXDRUM $v" --notes-file "Roxdrum $v/README.md"
+          gh release create "$GITHUB_REF_NAME" "out/$f" out/SHA256SUMS.txt source/docs/ROXDRUM-manual.pdf --repo "$GITHUB_REPOSITORY" --verify-tag --title "ROXDRUM $v" --notes-file "versions/$v/README.md"

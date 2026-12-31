@@ -20,17 +20,7 @@ Everything is in [`source/`](source): the firmware in `source/app`, the sounds i
 
 ## Versions
 
-- **1.9.9**: `source/`, and [Roxdrum 1.9.9](Roxdrum%201.9.9): a cleaner start screen
-- [Roxdrum 1.9.8](Roxdrum%201.9.8): GLUE pumps with the kick, and no clicks
-- [Roxdrum 1.9.7](Roxdrum%201.9.7): the pads have names of their own
-- [Roxdrum 1.9.6](Roxdrum%201.9.6): GLUE, a compressor on the mix
-- [Roxdrum 1.9.5](Roxdrum%201.9.5)
-- [Roxdrum 1.9.4](Roxdrum%201.9.4)
-- [Roxdrum 1.9.3](Roxdrum%201.9.3)
-- [Roxdrum 1.9.2](Roxdrum%201.9.2)
-- [Roxdrum 1.9.1](Roxdrum%201.9.1)
-- [Roxdrum 1.9.0](Roxdrum%201.9.0)
-- **1.8.1**: `roxdrum-source.zip`, here at the top, as it was.
+**1.9.9 is the final version**: `source/` and the [release](https://github.com/roxtheninja/roxdrum/releases/tag/v1.9.9). The earlier ones, from 1.8.1 on, are in [`versions/`](versions).
 
 ## Licence and credits
 
