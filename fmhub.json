@@ -13,5 +13,6 @@
   "image": "docs/roxdrum-screen.png",
   "color": "#1E96FF",
   "play": "https://roxtheninja.github.io/roxdrum/emu/",
-  "cheat": "https://roxtheninja.github.io/roxdrum/ROXDRUM-manual.pdf"
+  "cheat": "https://roxtheninja.github.io/roxdrum/ROXDRUM-manual.pdf",
+  "verify": "hub-baa9365e"
 }
