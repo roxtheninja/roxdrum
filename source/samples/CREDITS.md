@@ -24,7 +24,7 @@ The five analysed files were kept outside the repository. One of them is AIR:
 The others were `Dream_Pad_01_single_note.wav`, `Cream_Pad_01_single_note.wav`, `Dream_Pad_04_single_note.wav` and
 `CFVA_Single_Note_B_03.wav`.
 
-## Pad 22 (preset LUMI)
+## Pad 22 (preset DAWN LAP)
 
 `loops/Pad22_loop.wav` is a 3.9 s seamless loop (11025 Hz, cut from 4.0-8.5 s) of a pad by Lumifluidity, from the module
 https://modarchive.org/index.php?request=view_by_moduleid&query=198838 . It is a whole D-minor cloud, not one note, so it is played as a

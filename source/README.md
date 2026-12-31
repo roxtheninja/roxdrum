@@ -1,7 +1,7 @@
 # ROXDRUM
 
 A groovebox for playing techno, jungle and ambient live on the M-VAVE FM-1. Blue on black; the lettering is Tektur, Anton and Barlow Semi Condensed (OFL 1.1).
-Tested on a real FM-1 (1.9.4, December 2026); GLUE, new in 1.9.6, in the simulator so far. CPU PEAK and DROPOUTS are on GLO, twice.
+Tested on a real FM-1 (1.9.4, December 2026); GLUE, since 1.9.6, in the simulator so far. CPU PEAK and DROPOUTS are on GLO, twice.
 
 ## What is new
 
@@ -63,7 +63,7 @@ Tested on a real FM-1 (1.9.4, December 2026); GLUE, new in 1.9.6, in the simulat
   the song if it is stopped, and REC again closes it at 1, 2, 4, 8 or 16 bars. Up to 32 chords. SEL + ALGORITHM: LONG (on the half bar, each chord goes on until the
   next) or as played, on 1/16, 1/8 or 1/4. SEL + PLAY makes up four chords of the scale; SEL + ARP brings back the ones before. SELECT doubles the loop or
   halves it. REC started on another engine plays over what there is. There are no steps to fill in. PRESETS has 28 pads: 14, each with one made from it
-  after it, and STAB and NEON, which come at once. The screen: a piano with the notes that sound, the loop,
+  after it, and NITRO and IGNITION, which come at once. The screen: a piano with the notes that sound, the loop,
   the chord over a sea that rises with it, and the sixteen keys.
 - **BASS, played.** The same looper, for a line of single notes: a white key is a note of the scale. REC waits for the first one, REC again closes the loop
   at 1, 2, 4, 8 or 16 bars; up to 40 notes, each with its length. A key pressed while another is down slides to it. Black 1-4: the sound; held, 5 accent, 6
