@@ -9,7 +9,7 @@
   "devices": [
     "m-vave-fm-1"
   ],
-  "sounds": "licensed: breaks and effects from Freesound and from the author of ROXDRUM, drums rendered from X0X, listed in the CREDITS file of the samples folder, CC0 and GPL-3.0",
+  "sounds": "licensed: breaks, effects, voices and one pad are those of MemCard by alb-bis, unchanged, five breaks and one effect CC0 from Freesound; drums rendered from X0X; all listed in the CREDITS file of the samples folder, GPL-3.0",
   "image": "docs/roxdrum-screen.png",
   "color": "#1E96FF",
   "play": "https://roxtheninja.github.io/roxdrum/emu/",

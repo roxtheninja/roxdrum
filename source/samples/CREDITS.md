@@ -9,9 +9,9 @@ Breaks come from freesound.org; the licence is the one shown on each sound's pag
 | breaks/Amen_Remake_120.wav (first bar) | https://freesound.org/people/JapanYoshiTheGamer/sounds/576561/ | CC0 | remake made from scratch |
 | breaks/Amen_Bar_Dolfeus_137.wav | https://freesound.org/people/Dolfeus/sounds/43389/ | CC0 | |
 | breaks/Obsidian_168.wav (first 2 bars) | https://freesound.org/people/midge-f/sounds/810427/ | CC0 | made in Loopmix |
-| breaks/Stunn18_189.wav | | | sent by the author of the firmware |
-| fx/Ghost_Whispers.wav | https://freesound.org/people/IENBA/sounds/656439/ | CC0 | "ghost-whispers" by IENBA, sent by the author of the firmware; the fourth black key's sound |
-| fx/D4CYMB38.wav | | | sent by the author of the firmware; the FX page's cymbal |
+| breaks/Stunn18_189.wav | | | sent by the author of MemCard |
+| fx/Ghost_Whispers.wav | https://freesound.org/people/IENBA/sounds/656439/ | CC0 | "ghost-whispers" by IENBA, sent by the author of MemCard; the fourth black key's sound |
+| fx/D4CYMB38.wav | | | sent by the author of MemCard; the FX page's cymbal |
 
 ## Pads
 
@@ -52,5 +52,9 @@ code or drawings is here.
 
 `breaks/grid/` holds the same breaks with each hit moved onto its sixteenth (app/tools/grid_breaks.py). They are what the firmware is built with; origin and terms are those of the files above.
 
-The files with no licence in this page (`breaks/Stunn18_189.wav`, `fx/D4CYMB38.wav`, the voices in `vox/` and the other effects in `fx/`) were supplied by the author of
-ROXDRUM, roxtheninja, who states that they are free to use and to share.
+## What came with MemCard
+
+The six breaks, the effects in `fx/`, the voices in `vox/` and the pad in `loops/` are the files of MemCard 1.0.2, by alb-bis
+(https://github.com/alb-bis/MemCard), unchanged; that repository is published under GPL-3.0-only. MemCard's list gives no source or licence of
+their own for `breaks/Stunn18_189.wav`, `fx/D4CYMB38.wav`, the voices and the other effects in `fx/`, nor a licence for the pad: what is known
+of them is what is written here. ROXDRUM added the drums in `drums/` and the retimed copies in `breaks/grid/`, and no other sound.
