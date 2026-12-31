@@ -1154,8 +1154,6 @@ static SMALL void in_floor(int32_t o, uint32_t ms)       /* under the machine: t
     const int32_t n = (int32_t)(ms * ms / (INTRO_MS * INTRO_MS / 13u));      /* twelve, faster and faster */
     box(20, o + 8, 200, 12, C_BLACK);
     for (int32_t i = 0; i < 12; i++) slant(24 + i * 16, o + 10, 11, 8, 4, i < n ? (i > 8 ? C_WHITE : heat((uint32_t)(8 + i * 2))) : DIM0);
-    box(38, o + 27, 164, 12, C_BLACK);
-    center(0, o + 27, 240, &FONT_XS, "TECHNO   JUNGLE   AMBIENT", SOFT);
 }
 static SMALL void intro_step(void)
 {

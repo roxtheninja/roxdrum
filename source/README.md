@@ -1,7 +1,7 @@
 # ROXDRUM
 
 A groovebox for playing techno, jungle and ambient live on the M-VAVE FM-1. Blue on black; the lettering is Tektur, Anton and Barlow Semi Condensed (OFL 1.1).
-Tested on a real FM-1 (1.9.4, December 2026); GLUE's sidechain, new in 1.9.8, in the simulator so far. CPU PEAK and DROPOUTS are on GLO, twice.
+Tested on a real FM-1 (1.9.8, December 2026). CPU PEAK and DROPOUTS are on GLO, twice.
 
 ## What is new
 
