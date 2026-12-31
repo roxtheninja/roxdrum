@@ -1,92 +1,179 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: MPL-2.0
-     Copyright (C) 2026 Charles Vestal -->
+     Copyright (C) 2026 Charles Vestal
+     fm1-base's web/emu/index.html; ROXDRUM's look, layout, first steps and full screen: roxtheninja -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ROXDRUM in the browser</title>
-<meta name="description" content="ROXDRUM for the M-VAVE FM-1, in the browser: the same code the FM-1 runs.">
-<link rel="stylesheet" href="../fonts/fonts.css">
+<title>ROXDRUM: play it in the browser</title>
+<meta name="description" content="A live groovebox for the M-VAVE FM-1, playing in your browser: the same code the FM-1 runs.">
+<meta name="theme-color" content="#02050d">
+<meta property="og:type" content="website">
+<meta property="og:title" content="ROXDRUM: play it in the browser">
+<meta property="og:description" content="A live groovebox for the M-VAVE FM-1. The same code the FM-1 runs.">
+<meta property="og:url" content="https://roxtheninja.github.io/roxdrum/emu/">
+<meta property="og:image" content="https://roxtheninja.github.io/roxdrum/emu/card.png">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="icon" type="image/svg+xml" href="icon.svg">
 <style>
-/* light: --muted, --accent and --teal darkened just enough for 4.5:1 on the cream */
-:root { --ground: #faf4e8; --ink: #48392f; --muted: #6e5c4b; --rule: #e6dccb; --accent: #b84a1e; --teal: #1b776e; --card: #fffaf1;
-        --bad: #a3271b; --focus: #1f6fd1; color-scheme: light; }
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) { --ground: #1c1814; --ink: #f2e8d8; --muted: #b3a28e; --rule: #3a322a; --accent: #f28a5a; --teal: #4cc3b6; --card: #26201b; --bad: #ff8a73; --focus: #79adff; color-scheme: dark; }
-}
-:root[data-theme="dark"] { --ground: #1c1814; --ink: #f2e8d8; --muted: #b3a28e; --rule: #3a322a; --accent: #f28a5a; --teal: #4cc3b6; --card: #26201b; --bad: #ff8a73; --focus: #79adff; color-scheme: dark; }
-:focus-visible { outline: 3px solid var(--focus); outline-offset: 2px; }
+@font-face { font-family: Barlow; font-weight: 400; font-display: swap; src: url(fonts/barlow.woff2) format("woff2"); }
+@font-face { font-family: Barlow; font-weight: 700; font-display: swap; src: url(fonts/barlow-semibold.woff2) format("woff2"); }
+@font-face { font-family: Tektur; font-weight: 400; font-display: swap; src: url(fonts/tektur-medium.woff2) format("woff2"); }
+@font-face { font-family: Tektur; font-weight: 700; font-display: swap; src: url(fonts/tektur.woff2) format("woff2"); }
+:root { --ground: #02050d; --ink: #eaf2ff; --muted: #93a9cb; --rule: #16294a; --card: #071126; --hi: #1e96ff; --bad: #ff9a8a;
+        --panel-lit: #1e96ff; --panel-lit-ink: #00122b; --panel-lit-white: #1e96ff; --panel-lit-black: #1e96ff;
+        --panel-dim: #123f7d; --panel-dim-white: #9ccbff; --panel-dim-black: #2a6fc4; color-scheme: dark; }
+* { box-sizing: border-box; }
+:focus-visible { outline: 2px solid #fff; outline-offset: 3px; }
 .sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
-body { background: var(--ground); color: var(--ink); margin: 0; padding-inline: 16px; padding-block: 28px 48px;
-       font: 400 16px/1.55 "Barlow", "Helvetica Neue", Arial, sans-serif; }
-main, body > header { max-width: 1040px; margin: 0 auto; }
-header { display: flex; flex-wrap: wrap; align-items: baseline; gap: .4rem 1.2rem; margin: 0 0 1rem; }
-h1 { font: 700 2rem/1.1 "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0; }
-header p { margin: 0; color: var(--muted); }
-header nav { margin-left: auto; display: flex; gap: 1rem; }
-a { color: var(--accent); }
-/* at phone width the drawn panel keeps its controls 24 px or more (WCAG 2.5.8): it keeps a minimum width and
-   scrolls sideways in its own box, not the page */
-.devicebox { overflow-x: auto; overscroll-behavior-x: contain; }
+[hidden] { display: none !important; }
+body { position: relative; z-index: 0; margin: 0; color: var(--ink); font: 400 17px/1.5 Barlow, "Helvetica Neue", Arial, sans-serif; min-height: 100dvh;
+       background: var(--ground); overflow-x: clip; }
+.scene { position: absolute; inset: 0 0 auto; z-index: -1; width: 100%; height: max(56rem, 100dvh); }
+a { color: var(--ink); }
+.wrap { max-width: 1160px; margin: 0 auto; padding-inline: 20px; }
+.top { display: flex; align-items: center; gap: 12px 24px; padding-block: 16px; }
+.brand { display: flex; align-items: center; gap: 10px; margin: 0; font: 700 1.5rem/1 Tektur, sans-serif; letter-spacing: .02em; }
+.brand svg { width: 28px; height: 28px; }
+.top p { margin: 0; color: var(--muted); font: 400 .9rem/1.2 Tektur, sans-serif; }
+.top nav { margin-left: auto; display: flex; gap: 6px; align-items: center; }
+.top nav a { text-decoration: none; padding: 9px 14px; border-radius: 8px; }
+.top nav a:hover { background: var(--card); }
+.top nav a.main { background: var(--hi); color: #00122b; font-weight: 700; }
+.top nav a.main:hover { background: #6fbcff; }
+/* the device: as large as the window lets it, with its bar in sight */
+.stage { width: min(100%, max(640px, (100dvh - 176px) * 1.5625)); margin-inline: auto; }
+.devicebox { overflow-x: auto; overscroll-behavior-x: contain; border-radius: 4.4% / 6.9%; }
 .device { position: relative; width: 100%; min-width: 560px; aspect-ratio: 1000 / 640; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; touch-action: manipulation; }
-.device svg { pointer-events: none; }
+.device svg { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.device canvas { position: absolute; left: 31.8%; top: 9.6875%; width: 20%; height: 31.25%; background: #000; border-radius: 3px; }
 .hit { position: absolute; touch-action: none; cursor: pointer; -webkit-tap-highlight-color: transparent; border-radius: 12px; }
 .hit.knob { cursor: ns-resize; border-radius: 50%; }
-.hit:focus-visible { outline: 3px solid #ffb48a; outline-offset: 2px; box-shadow: 0 0 0 6px #1b1d20; }
-.device svg { position: absolute; inset: 0; width: 100%; height: 100%; }
-.device canvas { position: absolute; left: 31.8%; top: 9.6875%; width: 20%; height: 31.25%; background: #000; border-radius: 2px; }
-.ctl { cursor: pointer; }
-.ctl.knob { cursor: ns-resize; }
-.held .btnface, .held .keyface { stroke: #f28a5a; stroke-width: 3; }
-.latched .btnface, .latched .keyface { stroke: #6fc3ff; stroke-width: 3; }
+.hit:focus-visible { outline: 3px solid #fff; outline-offset: 2px; }
+.hit:hover::after { content: ""; position: absolute; inset: 0; border-radius: inherit; background: rgba(255, 255, 255, .07); }
+.hit.point { box-shadow: 0 0 0 3px #fff, 0 0 22px 6px rgba(30, 150, 255, .75); animation: point 1.1s ease-in-out infinite alternate; }
+@keyframes point { to { box-shadow: 0 0 0 5px #fff, 0 0 34px 12px rgba(30, 150, 255, .4); } }
+/* fm1-base's drawing, in ROXDRUM's materials */
+#panel > rect:first-of-type { fill: url(#g-body); stroke: #2c466f; stroke-width: 2; }
+#panel [fill="#26282c"] { fill: #0a1428; }
+#panel [fill="#111214"] { fill: #03070f; }
+#panel .btnface { fill: #16233d; stroke: #34496f; }
+#panel .knobface { fill: url(#g-knob); stroke: #3d5785; }
+#panel .keyface.white { fill: url(#g-key); }
+#panel .keyface.black { fill: #4b5c7d; }
+#panel .btn { font-family: Barlow, "Arial Narrow", Arial, sans-serif; font-weight: 700; }
+#panel .num { font: 400 13px Tektur, sans-serif; fill: #43546f; text-anchor: middle; }
+#panel .num.b { fill: #d3def0; }
+#panel .let { font: 700 15px Barlow, sans-serif; fill: #0b1830; text-anchor: middle; }
+#panel .let.b { fill: #fff; }
+#panel .lit .num, #panel .lit .let { fill: #00122b; }
+.noletters #panel .let { display: none; }
+#panel .lit .btnface { fill: var(--panel-lit); }
+#panel .lit .keyface { fill: url(#g-lit); }
+#panel .dim .btnface { fill: var(--panel-dim); }
+#panel .dim .keyface.white { fill: var(--panel-dim-white); }
+#panel .dim .keyface.black { fill: var(--panel-dim-black); }
+#panel .held .btnface, #panel .held .keyface { stroke: #fff; stroke-width: 3; }
+#panel .latched .btnface, #panel .latched .keyface { stroke: #fff; stroke-width: 4; stroke-dasharray: 7 4; }
 .dim .btnface, .dim .keyface { opacity: var(--dimop, 1); }   /* the dim lights at the app's brightness (APP_DIM_LEVELS, plat_dim_ns): the frames' dimOp */
-.start { position: absolute; inset: 0; display: grid; place-items: center; background: rgba(10, 11, 13, .55); border-radius: 4.4% / 6.9%; }
-.start button { font: 600 1.25rem "Barlow Semi Condensed", "Barlow", sans-serif; letter-spacing: .04em; padding: .7em 1.6em;
-                border-radius: 999px; border: 0; background: #f28a5a; color: #2a140a; cursor: pointer; }
-.start[hidden] { display: none; }
-.turn { display: none; margin: 0 0 .8rem; color: var(--muted); font-size: .92rem; }
-@media (orientation: portrait) and (max-width: 700px) { .turn { display: block; } }
-.start button:disabled { opacity: .6; cursor: progress; }
-.bar { display: flex; flex-wrap: wrap; gap: .5rem 1.2rem; align-items: center; margin: .9rem 0 0; color: var(--muted); font-size: .92rem; }
-.bar button, .speak button { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--muted); border-radius: 8px; padding: .3em .8em; cursor: pointer; min-height: 2.2em; }
-.bar button[aria-pressed="true"] { background: var(--ink); color: var(--ground); }
-.speak button:disabled { opacity: .5; cursor: default; }
-#alert { color: var(--bad); font-weight: 600; flex-basis: 100%; }
+.start { position: absolute; inset: 0; display: grid; place-items: end center; padding-bottom: 13%; background: linear-gradient(transparent 40%, rgba(1, 4, 12, .85) 62%); border-radius: 4.4% / 6.9%; }
+.start button { font: 700 1.35rem/1 Tektur, sans-serif; padding: 1em 2em; border-radius: 12px; border: 0; background: var(--hi); color: #00122b; cursor: pointer; }
+.start button:hover { background: #6fbcff; }
+.start button:disabled { opacity: .7; cursor: progress; }
+.turn { display: none; margin: 0 0 12px; color: var(--muted); }
+.bar { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; padding-block: 14px 0; font-size: .95rem; }
+.bar button, .bar .keys, .more > summary { font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 8px; padding: 0 14px; min-height: 40px; display: inline-flex; align-items: center; gap: 8px; cursor: pointer; }
+.bar button:hover, .bar .keys:hover, .more > summary:hover { border-color: #3d72b8; }
+.bar button[aria-pressed="true"] { background: var(--ink); color: #071126; }
+.bar input, .more input { width: 1.1rem; height: 1.1rem; margin: 0; accent-color: var(--hi); }
+#status { color: var(--muted); margin-right: auto; }
+.bar .cpu { color: var(--muted); font: 400 .9rem Tektur, sans-serif; font-variant-numeric: tabular-nums; min-width: 9ch; text-align: right; }
+#alert { color: var(--bad); font-weight: 700; flex-basis: 100%; order: 9; }
 #alert:empty { display: none; }
-.speak { margin: 1.4rem 0 0; padding: 1rem 1.2rem; background: var(--card); border: 1px solid var(--rule); border-radius: 14px; }
-.speak summary { cursor: pointer; }
-.speak summary h2 { display: inline; font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0; }
-.speak[open] summary { margin: 0 0 .6rem; }
-.bar .keys { display: inline-flex; gap: .4rem; align-items: center; }
-.speak fieldset { border: 0; margin: 0 0 .6rem; padding: 0; display: flex; flex-wrap: wrap; gap: .3rem 1.4rem; }
-.speak legend { font-weight: 600; padding: 0; margin: 0 0 .3rem; }
-.speak label { display: inline-flex; gap: .45rem; align-items: center; }
-.speak input { width: 1.1rem; height: 1.1rem; accent-color: var(--teal); }
-.speak .row { display: flex; flex-wrap: wrap; gap: .5rem 1rem; align-items: center; margin: .6rem 0 0; }
-#said { font-size: 1.25rem; margin: .2rem 0 0; min-height: 1.6em; overflow-wrap: anywhere; }
-#said:empty::before { content: "Nothing yet."; color: var(--muted); font-size: 1rem; }
-.speak p.note { color: var(--muted); margin: .4rem 0 0; font-size: .92rem; }
-.bar .cpu { font-variant-numeric: tabular-nums; }
-.help h2 { font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .3rem; }
-.help { display: grid; grid-template-columns: repeat(auto-fit, minmax(16rem, 1fr)); gap: 1rem 2rem; margin: 1.6rem 0 0; }
-.help h2 { font: 600 1.1rem "Barlow Semi Condensed", "Barlow", sans-serif; margin: 0 0 .3rem; }
-.help p, .help ul { margin: 0; max-width: 60ch; }
-.help ul { padding-left: 1.1rem; }
-kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); border: 1px solid var(--rule); border-radius: 4px; padding: 0 .3em; color: var(--ink); }
+.more { position: relative; }
+.more > summary { list-style: none; }
+.more > summary::-webkit-details-marker { display: none; }
+.menu { position: absolute; right: 0; bottom: calc(100% + 8px); z-index: 5; width: min(21rem, calc(100vw - 40px)); padding: 16px; background: var(--card); border: 1px solid #2a4a7e; border-radius: 12px; display: grid; gap: 10px; box-shadow: 0 18px 50px #000; }
+.menu button { width: 100%; background: #0c1a35; }
+.speak summary { cursor: pointer; min-height: 32px; }
+.speak h2 { display: inline; font: inherit; }
+.speak fieldset { border: 0; margin: 8px 0; padding: 0; display: grid; gap: 8px; }
+.speak legend { padding: 0; margin: 0 0 6px; color: var(--muted); }
+.speak label { display: flex; gap: 8px; align-items: center; }
+.speak .row { display: grid; gap: 8px; }
+.speak button:disabled { opacity: .5; cursor: default; }
+#said { margin: 6px 0; overflow-wrap: anywhere; }
+#said:empty { display: none; }
+.first { padding-block: 56px 0; }
+.first h2, .about h2 { font: 700 1.6rem/1.15 Tektur, sans-serif; margin: 0 0 4px; text-wrap: balance; }
+.first > p { margin: 0 0 20px; color: var(--muted); }
+.steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 12px; }
+.steps button { width: 100%; height: 100%; text-align: left; font: inherit; color: var(--ink); background: var(--card); border: 1px solid var(--rule); border-radius: 12px; padding: 16px 18px; cursor: pointer; display: grid; grid-template-columns: 1fr auto; gap: 2px 12px; align-content: start; }
+.steps button:hover { border-color: #3d72b8; }
+.steps button[aria-pressed="true"] { border-color: var(--hi); background: #0a2146; }
+.steps b { font: 700 1.1rem/1.3 Tektur, sans-serif; }
+.steps span { grid-column: 1 / -1; color: #b9c9e2; }
+.steps i { font: 400 .9rem/1.6 Tektur, sans-serif; color: var(--hi); }
+.drive { position: relative; margin-top: 72px; background: #010308 url(night.jpg) 50% 62% / cover; min-height: clamp(20rem, 42vw, 32rem); display: grid; align-items: end; }
+.drive::before { content: ""; position: absolute; inset: 0; background: linear-gradient(var(--ground), transparent 28%, rgba(2, 5, 13, .25) 45%, rgba(2, 5, 13, .9) 68%); }
+@media (max-width: 760px) { .scene { height: 40rem; opacity: .55; } .drive { min-height: 32rem; background-position: 38% 0; background-size: auto 70%; background-repeat: no-repeat; } .drive::before { background: linear-gradient(var(--ground), transparent 25%, transparent 40%, var(--ground) 69%); } }
+.drive .wrap { position: relative; width: 100%; padding-block: 24px 32px; }
+.drive h2 { font: 700 clamp(1.7rem, 4vw, 2.6rem)/1.05 Tektur, sans-serif; margin: 0 0 8px; text-wrap: balance; }
+.drive p { margin: 0 0 18px; max-width: 52ch; }
+.drive .go { display: inline-block; background: var(--hi); color: #00122b; font-weight: 700; text-decoration: none; padding: 11px 20px; border-radius: 8px; }
+.drive .go:hover { background: #6fbcff; }
+.about { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 20rem), 1fr)); gap: 32px 48px; padding-block: 56px 0; }
+.about p { margin: 0 0 10px; color: #b9c9e2; max-width: 60ch; }
+.about dl { margin: 12px 0 0; display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; }
+.about dt { white-space: nowrap; }
+.about dd { margin: 0; color: #b9c9e2; }
+kbd { font: 400 .9em Tektur, sans-serif; background: #0c1a35; border: 1px solid #2a4a7e; border-radius: 5px; padding: 1px 6px; }
+.foot { margin-top: 0; padding-block: 20px 32px; border-top: 1px solid var(--rule); color: var(--muted); font-size: .9rem; }
+.foot a { color: inherit; }
+/* full screen, and a phone on its side: the device and nothing else */
+.stage:fullscreen { width: 100%; height: 100%; display: grid; place-content: center; background: var(--ground); padding: 0; }
+.stage:fullscreen .devicebox { width: min(100vw, (100vh - 70px) * 1.5625); }
+.stage:fullscreen .device { min-width: 0; }
+.stage:fullscreen .bar { padding: 10px 14px 0; }
+@media (max-width: 760px) { .top { flex-wrap: wrap; } .top p { display: none; } .top nav a { padding: 9px 10px; } .stage { width: 100%; } }
+@media (max-width: 460px) { .wrap { padding-inline: 14px; } .top nav a:not(.main):nth-child(2) { display: none; } }
+@media (orientation: portrait) and (max-width: 700px) { .turn { display: block; } .start { justify-items: start; padding-left: calc(50vw - 6.6rem); } }
+@media not all and (pointer: fine) { .bar .keys, .about .pc { display: none; } }
+@media (orientation: landscape) and (max-height: 520px) {
+  .top { display: none; } .stage { width: min(100%, (100dvh - 12px) * 1.5625); padding-top: 6px; } .device { min-width: 0; }
+  .stage:fullscreen .bar { display: none; } .stage:fullscreen .devicebox { width: min(100vw, 100vh * 1.5625); }
+}
+@media (prefers-reduced-motion: reduce) { .hit.point { animation: none; } }
 </style>
 </head>
 <body>
-<header>
-  <h1>ROXDRUM</h1>
+<svg class="scene" viewBox="0 0 1600 900" preserveAspectRatio="xMidYMin slice" aria-hidden="true" focusable="false"><defs>
+  <linearGradient id="s-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#02050d"/><stop offset="1" stop-color="#0a3170"/></linearGradient>
+  <linearGradient id="s-road" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#061a3d"/><stop offset="1" stop-color="#02050d"/></linearGradient>
+  <linearGradient id="s-fade" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff"/><stop offset="1" stop-color="#000"/></linearGradient>
+  <mask id="s-m"><path fill="url(#s-fade)" d="M0 520h1600v380H0z"/></mask></defs>
+  <path fill="url(#s-sky)" d="M0 0h1600v520H0z"/><path fill="#0a2552" d="M0 520v-168h51v168zM54 520v-107h39v107zM93 520v-133h22v133zM124 520v-132h27v132zM151 520v-111h46v111zM206 520v-110h49v110zM255 520v-96h37v96zM292 520v-154h30v154zM322 520v-191h46v191zM368 520v-116h40v116zM408 520v-203h48v203zM456 520v-206h39v206zM495 520v-125h47v125zM545 520v-115h24v115zM569 520v-121h48v121zM626 520v-133h53v133zM679 520v-180h37v180zM716 520v-131h22v131zM738 520v-165h34v165zM772 520v-133h27v133zM799 520v-125h54v125zM862 520v-258h56v258zM918 520v-122h48v122zM975 520v-213h34v213zM1009 520v-140h31v140zM1040 520v-124h25v124zM1065 520v-184h39v184zM1104 520v-201h29v201zM1142 520v-110h37v110zM1179 520v-198h45v198zM1224 520v-104h44v104zM1271 520v-116h50v116zM1330 520v-163h34v163zM1364 520v-192h46v192zM1413 520v-145h22v145zM1435 520v-118h35v118zM1479 520v-131h39v131zM1518 520v-170h41v170zM1562 520v-156h28v156zM1590 520v-138h23v138z"/><path fill="#040d20" d="M0 520v-94h53v94zM53 520v-149h32v149zM85 520v-136h25v136zM110 520v-64h28v64zM138 520v-116h28v116zM175 520v-73h46v73zM221 520v-90h22v90zM246 520v-122h46v122zM292 520v-83h44v83zM345 520v-100h24v100zM378 520v-63h41v63zM428 520v-95h44v95zM472 520v-105h41v105zM513 520v-102h27v102zM543 520v-148h42v148zM588 520v-178h31v178zM628 520v-128h26v128zM654 520v-63h34v63zM688 520v-77h27v77zM718 520v-100h58v100zM776 520v-128h51v128zM827 520v-133h25v133zM852 520v-77h41v77zM893 520v-101h46v101zM948 520v-123h37v123zM985 520v-147h32v147zM1017 520v-165h32v165zM1049 520v-107h53v107zM1111 520v-107h47v107zM1158 520v-105h38v105zM1196 520v-136h27v136zM1232 520v-129h36v129zM1268 520v-57h52v57zM1323 520v-112h58v112zM1384 520v-147h53v147zM1446 520v-93h54v93zM1500 520v-57h28v57zM1531 520v-135h37v135zM1577 520v-84h42v84z"/><path fill="#3f9dff" opacity=".6" d="M13 434h3v4h-3zM37 434h3v4h-3zM45 445h3v4h-3zM13 456h3v4h-3zM21 456h3v4h-3zM37 456h3v4h-3zM21 467h3v4h-3zM29 467h3v4h-3zM37 467h3v4h-3zM29 478h3v4h-3zM45 478h3v4h-3zM5 489h3v4h-3zM29 489h3v4h-3zM29 500h3v4h-3zM21 511h3v4h-3zM29 511h3v4h-3zM45 511h3v4h-3zM74 379h3v4h-3zM58 401h3v4h-3zM58 412h3v4h-3zM66 412h3v4h-3zM66 456h3v4h-3zM74 456h3v4h-3zM58 467h3v4h-3zM66 467h3v4h-3zM58 478h3v4h-3zM66 489h3v4h-3zM74 489h3v4h-3zM74 511h3v4h-3zM90 403h3v4h-3zM98 403h3v4h-3zM98 414h3v4h-3zM90 425h3v4h-3zM98 447h3v4h-3zM90 458h3v4h-3zM90 480h3v4h-3zM98 491h3v4h-3zM98 513h3v4h-3zM115 464h3v4h-3zM123 464h3v4h-3zM115 475h3v4h-3zM123 475h3v4h-3zM131 475h3v4h-3zM123 486h3v4h-3zM115 497h3v4h-3zM123 497h3v4h-3zM123 508h3v4h-3zM131 508h3v4h-3zM151 412h3v4h-3zM159 412h3v4h-3zM159 423h3v4h-3zM143 434h3v4h-3zM151 434h3v4h-3zM159 467h3v4h-3zM151 478h3v4h-3zM151 500h3v4h-3zM159 500h3v4h-3zM188 455h3v4h-3zM196 455h3v4h-3zM212 455h3v4h-3zM180 466h3v4h-3zM212 466h3v4h-3zM204 488h3v4h-3zM188 499h3v4h-3zM196 510h3v4h-3zM212 510h3v4h-3zM226 438h3v4h-3zM234 438h3v4h-3zM226 449h3v4h-3zM234 449h3v4h-3zM226 493h3v4h-3zM234 504h3v4h-3zM251 406h3v4h-3zM283 406h3v4h-3zM259 417h3v4h-3zM267 428h3v4h-3zM275 428h3v4h-3zM259 439h3v4h-3zM275 450h3v4h-3zM283 450h3v4h-3zM267 461h3v4h-3zM275 461h3v4h-3zM283 461h3v4h-3zM267 472h3v4h-3zM275 472h3v4h-3zM259 494h3v4h-3zM321 445h3v4h-3zM329 456h3v4h-3zM297 467h3v4h-3zM321 467h3v4h-3zM297 478h3v4h-3zM305 478h3v4h-3zM313 478h3v4h-3zM321 478h3v4h-3zM321 489h3v4h-3zM329 489h3v4h-3zM297 500h3v4h-3zM313 500h3v4h-3zM329 511h3v4h-3zM350 428h3v4h-3zM350 472h3v4h-3zM383 465h3v4h-3zM391 465h3v4h-3zM407 465h3v4h-3zM391 476h3v4h-3zM399 476h3v4h-3zM399 498h3v4h-3zM383 509h3v4h-3zM391 509h3v4h-3zM399 509h3v4h-3zM449 433h3v4h-3zM441 444h3v4h-3zM441 466h3v4h-3zM433 477h3v4h-3zM465 477h3v4h-3zM457 488h3v4h-3zM465 488h3v4h-3zM441 499h3v4h-3zM433 510h3v4h-3zM477 423h3v4h-3zM485 423h3v4h-3zM493 423h3v4h-3zM501 434h3v4h-3zM501 445h3v4h-3zM485 456h3v4h-3zM493 467h3v4h-3zM501 478h3v4h-3zM485 489h3v4h-3zM485 511h3v4h-3zM526 437h3v4h-3zM534 459h3v4h-3zM518 492h3v4h-3zM534 492h3v4h-3zM548 380h3v4h-3zM556 391h3v4h-3zM548 402h3v4h-3zM556 402h3v4h-3zM548 413h3v4h-3zM548 424h3v4h-3zM556 424h3v4h-3zM556 435h3v4h-3zM572 435h3v4h-3zM548 446h3v4h-3zM556 446h3v4h-3zM548 457h3v4h-3zM548 468h3v4h-3zM564 468h3v4h-3zM548 479h3v4h-3zM564 479h3v4h-3zM548 490h3v4h-3zM556 490h3v4h-3zM548 501h3v4h-3zM564 501h3v4h-3zM572 512h3v4h-3zM609 361h3v4h-3zM593 372h3v4h-3zM609 383h3v4h-3zM601 394h3v4h-3zM601 405h3v4h-3zM609 405h3v4h-3zM593 438h3v4h-3zM609 449h3v4h-3zM593 460h3v4h-3zM601 471h3v4h-3zM601 482h3v4h-3zM609 504h3v4h-3zM633 400h3v4h-3zM641 400h3v4h-3zM641 411h3v4h-3zM641 422h3v4h-3zM641 433h3v4h-3zM641 444h3v4h-3zM633 455h3v4h-3zM641 455h3v4h-3zM633 477h3v4h-3zM633 499h3v4h-3zM659 476h3v4h-3zM675 487h3v4h-3zM675 498h3v4h-3zM693 451h3v4h-3zM701 473h3v4h-3zM709 484h3v4h-3zM693 495h3v4h-3zM709 495h3v4h-3zM693 506h3v4h-3zM709 506h3v4h-3zM723 428h3v4h-3zM763 428h3v4h-3zM723 439h3v4h-3zM731 439h3v4h-3zM747 450h3v4h-3zM731 461h3v4h-3zM747 472h3v4h-3zM763 472h3v4h-3zM723 483h3v4h-3zM739 483h3v4h-3zM747 483h3v4h-3zM731 494h3v4h-3zM723 505h3v4h-3zM731 505h3v4h-3zM739 505h3v4h-3zM747 505h3v4h-3zM805 400h3v4h-3zM789 411h3v4h-3zM821 411h3v4h-3zM797 422h3v4h-3zM781 433h3v4h-3zM805 433h3v4h-3zM813 433h3v4h-3zM797 444h3v4h-3zM821 444h3v4h-3zM789 455h3v4h-3zM797 466h3v4h-3zM789 477h3v4h-3zM821 477h3v4h-3zM797 488h3v4h-3zM789 499h3v4h-3zM821 499h3v4h-3zM781 510h3v4h-3zM840 395h3v4h-3zM832 406h3v4h-3zM840 450h3v4h-3zM832 461h3v4h-3zM840 461h3v4h-3zM832 472h3v4h-3zM873 451h3v4h-3zM881 451h3v4h-3zM873 462h3v4h-3zM865 473h3v4h-3zM881 473h3v4h-3zM881 484h3v4h-3zM898 427h3v4h-3zM922 427h3v4h-3zM930 427h3v4h-3zM922 438h3v4h-3zM930 438h3v4h-3zM922 449h3v4h-3zM906 471h3v4h-3zM906 482h3v4h-3zM914 482h3v4h-3zM922 482h3v4h-3zM930 482h3v4h-3zM898 504h3v4h-3zM906 504h3v4h-3zM922 504h3v4h-3zM930 504h3v4h-3zM969 405h3v4h-3zM969 416h3v4h-3zM961 427h3v4h-3zM953 438h3v4h-3zM977 438h3v4h-3zM969 449h3v4h-3zM969 471h3v4h-3zM969 482h3v4h-3zM961 504h3v4h-3zM977 504h3v4h-3zM990 381h3v4h-3zM1006 392h3v4h-3zM990 403h3v4h-3zM1006 414h3v4h-3zM998 436h3v4h-3zM998 447h3v4h-3zM1006 502h3v4h-3zM1030 363h3v4h-3zM1030 374h3v4h-3zM1038 374h3v4h-3zM1038 418h3v4h-3zM1022 440h3v4h-3zM1038 440h3v4h-3zM1038 451h3v4h-3zM1022 462h3v4h-3zM1038 462h3v4h-3zM1022 473h3v4h-3zM1038 495h3v4h-3zM1030 506h3v4h-3zM1054 443h3v4h-3zM1062 454h3v4h-3zM1070 454h3v4h-3zM1062 465h3v4h-3zM1070 465h3v4h-3zM1054 487h3v4h-3zM1086 498h3v4h-3zM1132 421h3v4h-3zM1124 432h3v4h-3zM1140 432h3v4h-3zM1148 432h3v4h-3zM1124 454h3v4h-3zM1140 454h3v4h-3zM1140 465h3v4h-3zM1148 465h3v4h-3zM1116 498h3v4h-3zM1124 498h3v4h-3zM1140 498h3v4h-3zM1148 498h3v4h-3zM1132 509h3v4h-3zM1187 434h3v4h-3zM1179 445h3v4h-3zM1171 467h3v4h-3zM1179 467h3v4h-3zM1163 489h3v4h-3zM1201 392h3v4h-3zM1209 392h3v4h-3zM1217 403h3v4h-3zM1209 414h3v4h-3zM1201 436h3v4h-3zM1217 436h3v4h-3zM1201 447h3v4h-3zM1209 447h3v4h-3zM1209 458h3v4h-3zM1217 458h3v4h-3zM1209 469h3v4h-3zM1209 491h3v4h-3zM1201 502h3v4h-3zM1245 399h3v4h-3zM1237 410h3v4h-3zM1237 421h3v4h-3zM1253 421h3v4h-3zM1237 432h3v4h-3zM1245 432h3v4h-3zM1261 432h3v4h-3zM1245 443h3v4h-3zM1253 443h3v4h-3zM1245 465h3v4h-3zM1253 476h3v4h-3zM1253 487h3v4h-3zM1261 487h3v4h-3zM1237 509h3v4h-3zM1261 509h3v4h-3zM1305 482h3v4h-3zM1273 493h3v4h-3zM1297 493h3v4h-3zM1273 504h3v4h-3zM1297 504h3v4h-3zM1305 504h3v4h-3zM1344 416h3v4h-3zM1328 427h3v4h-3zM1360 427h3v4h-3zM1352 438h3v4h-3zM1368 449h3v4h-3zM1336 460h3v4h-3zM1344 460h3v4h-3zM1368 460h3v4h-3zM1336 471h3v4h-3zM1352 471h3v4h-3zM1368 471h3v4h-3zM1336 482h3v4h-3zM1352 482h3v4h-3zM1328 493h3v4h-3zM1360 493h3v4h-3zM1368 493h3v4h-3zM1328 504h3v4h-3zM1397 392h3v4h-3zM1397 403h3v4h-3zM1413 403h3v4h-3zM1389 414h3v4h-3zM1421 414h3v4h-3zM1389 425h3v4h-3zM1429 425h3v4h-3zM1389 436h3v4h-3zM1405 436h3v4h-3zM1413 436h3v4h-3zM1429 436h3v4h-3zM1421 447h3v4h-3zM1429 458h3v4h-3zM1389 469h3v4h-3zM1413 469h3v4h-3zM1389 480h3v4h-3zM1421 480h3v4h-3zM1389 491h3v4h-3zM1397 491h3v4h-3zM1405 502h3v4h-3zM1429 502h3v4h-3zM1405 513h3v4h-3zM1429 513h3v4h-3zM1451 435h3v4h-3zM1467 446h3v4h-3zM1467 457h3v4h-3zM1491 457h3v4h-3zM1475 468h3v4h-3zM1483 468h3v4h-3zM1475 479h3v4h-3zM1483 479h3v4h-3zM1451 490h3v4h-3zM1483 490h3v4h-3zM1467 501h3v4h-3zM1491 501h3v4h-3zM1491 512h3v4h-3zM1513 482h3v4h-3zM1544 393h3v4h-3zM1536 415h3v4h-3zM1544 415h3v4h-3zM1552 426h3v4h-3zM1552 437h3v4h-3zM1536 459h3v4h-3zM1544 459h3v4h-3zM1544 481h3v4h-3zM1544 503h3v4h-3zM1606 466h3v4h-3zM1598 477h3v4h-3zM1606 477h3v4h-3zM1598 488h3v4h-3zM1582 499h3v4h-3zM1590 510h3v4h-3zM1606 510h3v4h-3z"/>
+  <path fill="url(#s-road)" d="M0 520h1600v380H0z"/><path mask="url(#s-m)" fill="none" stroke="#1e96ff" stroke-opacity=".4" stroke-width="1.5" d="M800 520L-2600 900M800 520L-1700 900M800 520L-1050 900M800 520L-550 900M800 520L-150 900M800 520L1750 900M800 520L2150 900M800 520L2650 900M800 520L3300 900M800 520L4200 900M-20 526h1640M-20 535h1640M-20 548h1640M-20 566h1640M-20 592h1640M-20 628h1640M-20 678h1640M-20 746h1640M-20 836h1640"/><path d="M0 520h1600" stroke="#4fb0ff" stroke-width="2"/>
+</svg>
+<header class="wrap top">
+  <h1 class="brand"><svg viewBox="0 0 32 32" aria-hidden="true"><path d="M8 4h5L6 28H1z" fill="#0d5fc4"/><path d="M18 4h5l-7 24h-5z" fill="#1e96ff"/><path d="M28 4h4l-6 24h-5z" fill="#9ccbff"/></svg>ROXDRUM</h1>
+  <p>Live groovebox for the M-VAVE FM-1</p>
+  <nav aria-label="ROXDRUM"><a href="../ROXDRUM-manual.pdf">Manual</a><a href="https://github.com/roxtheninja/roxdrum">Source</a><a class="main" href="../install/">Install</a></nav>
 </header>
-<main>
+<main class="wrap">
 <h2 class="sr">The FM-1</h2>
-<p class="turn">Turn your phone sideways for bigger controls.</p>
+<p class="turn">Turn your phone sideways to play with the whole panel in view.</p>
+<div class="stage" id="stage">
 <div class="devicebox">
 <div class="device" id="device">
-  <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"></svg>
-  <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen. Its text is read out: see Screen Reader, below the panel"></canvas>
+  <svg id="panel" viewBox="0 0 1000 640" aria-hidden="true" focusable="false"><defs>
+    <linearGradient id="g-body" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#22345a"/><stop offset="1" stop-color="#0d172c"/></linearGradient>
+    <radialGradient id="g-knob" cx=".4" cy=".3" r=".8"><stop offset="0" stop-color="#32466e"/><stop offset="1" stop-color="#0a1222"/></radialGradient>
+    <linearGradient id="g-key" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#eaf1fb"/><stop offset="1" stop-color="#b0bfd6"/></linearGradient>
+    <linearGradient id="g-lit" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#5cb8ff"/><stop offset="1" stop-color="#0d74e0"/></linearGradient>
+  </defs></svg>
+  <canvas id="screen" width="240" height="240" role="img" aria-label="The FM-1's screen. Its text is read out: see Screen reader, in More"></canvas>
   <div id="controls" role="group" aria-label="The FM-1's panel" aria-describedby="panel-keys" inert></div>
   <div class="start" id="start"><button type="button" id="go">Switch on</button></div>
 </div>
@@ -94,38 +181,69 @@ kbd { font: 600 .85em ui-monospace, Menlo, monospace; background: var(--card); b
 <p id="panel-keys" class="sr">Tab moves through the knobs, the buttons, the black keys and the white keys. Arrow keys turn a knob,
   Page Up and Page Down faster. Space or Enter holds a button or key down while you hold it; Shift and Enter keeps it down
   until you press it again (with a mouse: Shift-click or right-click).</p>
-
 <div class="bar">
-  <span id="status" role="status">Off. Sound starts when you switch it on.</span>
+  <span id="status" role="status">Sound starts when you switch it on.</span>
   <span id="alert" role="alert"></span>
+  <span class="cpu" id="cpu" title="How much of this computer's time it takes"></span>
   <button id="mute" type="button" aria-pressed="false">Mute</button>
-  <label class="keys"><input type="checkbox" id="shortcuts" checked> Keyboard shortcuts</label>
-  <span class="cpu" id="cpu"></span>
-  <button id="session" type="button" aria-describedby="session-why">Copy session</button>
-  <span id="session-why" class="sr">Copy what you played as a script for the simulator, to report a problem</span>
-  <button id="reset" type="button" aria-describedby="reset-why">Factory reset</button>
-  <span id="reset-why" class="sr">Forget what was saved and start again from the factory settings</span>
+  <label class="keys"><input type="checkbox" id="shortcuts" checked> Computer keys</label>
+  <button id="full" type="button" hidden>Full screen</button>
+  <details class="more" id="more"><summary>More</summary><div class="menu">
+    <button id="session" type="button" aria-describedby="session-why">Copy session</button>
+    <span id="session-why" class="sr">Copy what you played as a script for the simulator, to report a problem</span>
+    <button id="reset" type="button" aria-describedby="reset-why">Factory reset</button>
+    <span id="reset-why" class="sr">Forget what was saved and start again from the factory settings</span>
+    <details class="speak" id="speak">
+      <summary><h2>Screen reader</h2></summary>
+      <fieldset>
+        <legend>What the FM-1's screen says</legend>
+        <label><input type="radio" name="speak" value="sr" checked> To the system's screen reader</label>
+        <label id="voice"><input type="radio" name="speak" value="voice"> With a voice of its own</label>
+        <label><input type="radio" name="speak" value="off"> Off</label>
+      </fieldset>
+      <p id="said" aria-hidden="true"></p>
+      <div class="row">
+        <button type="button" id="where" disabled>Read whole screen</button>
+        <button type="button" id="again" disabled>Repeat last</button>
+      </div>
+    </details>
+  </div></details>
 </div>
-
-<details class="speak" id="speak">
-  <summary><h2>Screen Reader</h2></summary>
-  <fieldset>
-    <legend>Output</legend>
-    <label><input type="radio" name="speak" value="sr" checked> System screen reader</label>
-    <label><input type="radio" name="speak" value="voice"> Built-in voice</label>
-    <label><input type="radio" name="speak" value="off"> Off</label>
-  </fieldset>
-  <p id="said" aria-hidden="true"></p>
-  <div class="row">
-    <button type="button" id="where" disabled>Read whole screen</button>
-    <button type="button" id="again" disabled>Repeat last</button>
-  </div>
-</details>
+</div>
 <!-- what the screen says, for the computer's screen reader -->
 <div id="live-p" class="sr" aria-live="polite" aria-atomic="true"></div>
 <div id="live-a" class="sr" aria-live="assertive" aria-atomic="true"></div>
-</main>
 
+<section class="first" aria-labelledby="first-h">
+  <h2 id="first-h">First steps</h2>
+  <p>Choose one and its controls light up on the panel.</p>
+  <ol class="steps" id="steps"></ol>
+</section>
+
+<section class="about">
+  <div>
+    <h2>Playing it here</h2>
+    <dl>
+      <dt>Knobs</dt><dd>Drag up or down, or use the wheel over them.</dd>
+      <dt>Hold a control</dt><dd>Right-click it and it stays down. Click it again to let go. On a touch screen, use two fingers.</dd>
+      <dt class="pc"><kbd>Q</kbd> to <kbd>I</kbd>, <kbd>A</kbd> to <kbd>K</kbd></dt><dd class="pc">White keys 1 to 8, and 9 to 16.</dd>
+      <dt class="pc"><kbd>1</kbd> to <kbd>0</kbd>, <kbd>-</kbd></dt><dd class="pc">Black keys.</dd>
+      <dt class="pc"><kbd>P</kbd> <kbd>O</kbd> <kbd>Esc</kbd></dt><dd class="pc">PLAY, REC and HOME. Click the panel first.</dd>
+    </dl>
+  </div>
+  <div>
+    <h2>What it keeps</h2>
+    <p>This page runs the same code as the FM-1. What you save stays in this browser, and Factory reset, in More, forgets it.</p>
+    <p>Every page and every control is in <a href="../ROXDRUM-manual.pdf">the manual</a>.</p>
+  </div>
+</section>
+</main>
+<section class="drive" aria-labelledby="drive-h"><div class="wrap">
+  <h2 id="drive-h">Take it out on your FM-1</h2>
+  <p>Install it from Chrome or Edge, with a USB cable. Back up first what you have on it.</p>
+  <a class="go" href="../install/">Install ROXDRUM</a>
+</div></section>
+<footer class="wrap foot">ROXDRUM is free software, GPL-3.0. The emulator is <a href="https://github.com/charlesvestal/fm1-base">fm1-base</a>'s, by Charles Vestal, MPL-2.0. Not affiliated with M-VAVE.</footer>
 
 <script>
 "use strict";
@@ -352,7 +470,7 @@ function sessionScript(m) {
 function syncButtons() {
   let m = latched;
   for (const b of btnHeldBy.values()) m |= 1 << b;
-  if (m !== btnMask) { btnMask = m; send({ type: "buttons", mask: m }); }
+  if (m !== btnMask) { btnMask = m; stepSeen(); send({ type: "buttons", mask: m }); }
   for (const b of Object.values(buttons)) {
     b.g.classList.toggle("held", !!(m & (1 << b.bit)));
     b.g.classList.toggle("latched", !!(latched & (1 << b.bit)));
@@ -364,7 +482,7 @@ function syncButtons() {
 function syncKeys() {
   let m = keyLatched;
   for (const k of keyHeldBy.values()) m |= 1 << k;
-  if (m !== keyMask) { keyMask = m; send({ type: "keys", mask: m }); }
+  if (m !== keyMask) { keyMask = m; stepSeen(); send({ type: "keys", mask: m }); }
   keys.forEach((k, i) => {
     k.g.classList.toggle("held", !!(m & (1 << i)));
     k.g.classList.toggle("latched", !!(keyLatched & (1 << i)));
@@ -440,6 +558,7 @@ function turn(k, n) {
   } else {
     k.angle = (k.angle + n * 18) % 360;
     send({ type: "enc", role: k.role, n });
+    stepSeen(k);
   }
   drawKnob(k);
 }
@@ -542,6 +661,9 @@ KEYMAP.Minus = { key: BLACK_K[10] };
 Object.assign(KEYMAP, { KeyP: { btn: BTN.PLAY }, KeyO: { btn: BTN.REC }, Escape: { btn: BTN.HOME }, KeyZ: { btn: BTN["OCT-"] }, KeyX: { btn: BTN["OCT+"] } });
 const shortcuts = $("shortcuts");
 if (prefs.shortcuts === false) shortcuts.checked = false;
+const letters = () => device.classList.toggle("noletters", !shortcuts.checked || !matchMedia("(pointer: fine)").matches);
+letters();
+shortcuts.addEventListener("change", letters);
 shortcuts.addEventListener("change", () => { prefs.shortcuts = shortcuts.checked; savePrefs(); });
 controls.addEventListener("keydown", (e) => {
   if (!node || !shortcuts.checked || e.metaKey || e.ctrlKey || e.altKey) return;
@@ -752,7 +874,7 @@ async function switchOn() {
           if (m.dimOp !== undefined) document.documentElement.style.setProperty("--dimop", m.dimOp);   // APP_DIM_LEVELS
           if (m.said) onSaid(m.said);
           window.emuLast = m;
-          if (m.load !== undefined) cpu.textContent = `ROXDRUM uses ${m.load}% of this computer's time`;
+          if (m.load !== undefined) cpu.textContent = `CPU ${m.load}%`;
           if (m.store) saveStore(m.store);
         } else if (m.type === "log") {
           sessionScript(m);
@@ -768,7 +890,7 @@ async function switchOn() {
     await ac.resume();
     $("start").hidden = true;
     controls.inert = false;
-    status.textContent = ac.sampleRate === 44100 ? "On." : `On (the browser runs audio at ${ac.sampleRate} Hz).`;
+    status.textContent = ac.sampleRate === 44100 ? "It is on." : `It is on. Your browser plays at ${ac.sampleRate} Hz.`;
     syncButtons(); syncKeys();
     readerOn();
     knobs.MASTER.hit.focus();                  // the switch is gone: on to the panel
@@ -776,11 +898,75 @@ async function switchOn() {
     node = null;
     go.disabled = false;
     go.textContent = "Switch on";
-    status.textContent = "Off.";
+    status.textContent = "It is off.";
     showAlert("Could not start: " + (err && err.message || err) + ". Chrome, Edge, Firefox and Safari should all work.");
   }
 }
 $("go").addEventListener("click", switchOn);
+
+// ---------------------------------------------------------------- ROXDRUM's own: the keys' names, the first steps, full screen
+WHITE_K.forEach((n, i) => {
+  const r = keys[n].g.firstChild, x = +r.getAttribute("x") + r.getAttribute("width") / 2, y = +r.getAttribute("y"), h = +r.getAttribute("height");
+  const add = (cls, yy, t) => { panel.el("text", { x, y: yy, class: cls }, keys[n].g).textContent = t; };
+  add("num", y + 26, i + 1); add("let", y + h - 16, "QWERTYUIASDFGHJK"[i]);
+});
+BLACK_K.forEach((n, i) => {
+  const r = keys[n].g.firstChild, x = +r.getAttribute("x") + r.getAttribute("width") / 2, y = +r.getAttribute("y"), h = +r.getAttribute("height");
+  const add = (cls, yy, t) => { panel.el("text", { x, y: yy, class: cls }, keys[n].g).textContent = t; };
+  add("num b", y + 25, i + 1); add("let b", y + h - 13, "1234567890-"[i]);
+});
+const W = (n) => keys[WHITE_K[n - 1]], isDown = (c) => c.bit !== undefined ? !!(btnMask & 1 << c.bit) : !!(keyMask & 1 << keys.indexOf(c));
+const STEPS = [
+  { h: "Start the song", t: "Press PLAY. A dark song is ready.", on: [buttons.PLAY] },
+  { h: "Close the filter", t: "Drag KNOB 1 down, then bring it back to the middle.", on: [knobs.KNOB1] },
+  { h: "Mute an engine", t: "White keys 1 to 4 mute the break, the pads, the bass and the drums. Again, and they are back.", on: [W(1), W(2), W(3), W(4)] },
+  { h: "Build it up", t: "While it plays, press white key 15. Everything drops back in at the end.", on: [W(15)] },
+  { h: "See the other pages", t: "HOME goes round: LIVE, DRUMS, BREAK, PADS, BASS.", on: [buttons.HOME] },
+  { h: "Ask what a control does", t: "Press GLO and touch anything: the screen explains it. Press GLO twice to leave.", on: [buttons.GLO] },
+];
+for (let i = 1; i < 5; i++) knobs[`KNOB${i}`].g.querySelector("text").textContent = `KNOB ${i}`;
+let step = null;
+function stepShow(s) {
+  if (step) { step.b.setAttribute("aria-pressed", "false"); for (const c of step.on) c.hit.classList.remove("point"); }
+  step = s;
+  if (!s) return;
+  s.b.setAttribute("aria-pressed", "true");
+  for (const c of s.on) c.hit.classList.add("point");
+}
+function stepSeen(turned) {                      // done: any of its controls, or all of them at once
+  if (!step || !(step.all ? step.on.every(isDown) : step.on.some((c) => c === turned || isDown(c)))) return;
+  step.b.querySelector("i").textContent = "Done";
+  stepShow(null);
+}
+for (const s of STEPS) {
+  const li = document.createElement("li"), b = s.b = document.createElement("button");
+  b.type = "button"; b.setAttribute("aria-pressed", "false");
+  for (const [tag, t] of [["b", s.h], ["i", ""], ["span", s.t]]) { const e = document.createElement(tag); e.textContent = t; b.append(e); }
+  b.addEventListener("click", () => {
+    if (step === s) { stepShow(null); return; }
+    s.b.querySelector("i").textContent = "";
+    stepShow(s);
+    $("stage").scrollIntoView({ block: "center", behavior: matchMedia("(prefers-reduced-motion: reduce)").matches ? "auto" : "smooth" });
+    (node ? s.on[0].hit : $("go")).focus({ preventScroll: true });
+  });
+  li.append(b); $("steps").append(li);
+}
+{                                                // before it is on: a picture of LIVE on its screen
+  const p = new Image();
+  p.onload = () => { if (!node) { lctx.drawImage(p, 0, 0, 240, 240); blitScreen(); } };
+  p.src = "screen.png";
+}
+if (document.fullscreenEnabled) {
+  $("full").hidden = false;
+  $("full").addEventListener("click", async () => {
+    if (document.fullscreenElement) { document.exitFullscreen(); return; }
+    try { await $("stage").requestFullscreen(); await screen.orientation.lock("landscape"); } catch { /* a computer has nothing to turn */ }
+  });
+  document.addEventListener("fullscreenchange", () => { $("full").textContent = document.fullscreenElement ? "Leave full screen" : "Full screen"; });
+}
+document.addEventListener("pointerdown", (e) => { if (!$("more").contains(e.target)) $("more").open = false; });
+$("more").addEventListener("keydown", (e) => { if (e.key === "Escape") { $("more").open = false; $("more").firstElementChild.focus(); } });
+fetch("./reader/tts.js", { method: "HEAD" }).then((r) => { if (!r.ok) $("voice").hidden = true; }, () => { $("voice").hidden = true; });
 $("mute").addEventListener("click", () => {
   const on = $("mute").getAttribute("aria-pressed") !== "true";
   $("mute").setAttribute("aria-pressed", on ? "true" : "false");
