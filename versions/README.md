@@ -1,8 +1,9 @@
 # Versions
 
-**1.9.9 is the final version.** Its source is in [`source/`](../source), and its package in the [release](https://github.com/roxtheninja/roxdrum/releases/tag/v1.9.9).
+**1.9.10 is the newest.** Its source is in [`source/`](../source).
 The others are kept as they were: each folder has its notes and its source (a zip), and from 1.9.0 on its manual too.
 
+- [1.9.10](1.9.10): LIVE's track drawn again, sharp
 - [1.9.9](1.9.9): a cleaner start screen
 - [1.9.8](1.9.8): GLUE pumps with the kick, and no clicks
 - [1.9.7](1.9.7): the pads have names of their own
