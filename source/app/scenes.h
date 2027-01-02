@@ -1,6 +1,29 @@
 /* SPDX-License-Identifier: MPL-2.0 */
-/* What lives behind ROXDRUM's pages: a track at night that runs with the song, a car, a city of levels, a moon and a ring over a sea, and a
+/* What lives behind ROXDRUM's pages: a track at night that runs with the song, a car, a city whose towers are the levels, a moon and a ring over a sea, and a
  * shape for each drum. Nothing here keeps time by itself: look_tick moves it, once a frame. */
+
+#include "sprites.h"
+
+static void spr(const sprite_t *s, int32_t x, int32_t y, uint16_t to, uint32_t t)      /* a picture, t 0..32 of the way to a colour */
+{
+    if (dry) { note4(x, y, s->w, (int32_t)t, to); note((uint32_t)(uintptr_t)s->d, 6u); return; }
+    uint16_t p[16];
+    for (uint32_t i = 0; i < s->n; i++) p[i + 1] = swap16(t ? mixc(s->p[i], to, t) : s->p[i]);
+    const uint8_t *d = s->d;
+    for (int32_t r = 0; r < s->h && y + r < (int32_t)cv_h; r++) {
+        uint16_t *const o = y + r >= 0 ? &cv_px[(uint32_t)(y + r) * 240u] : 0;
+        for (int32_t i = 0; i < s->w;) {
+            const uint32_t b = *d++;
+            int32_t a = x + i, z = a + (int32_t)(b & 15u) + 1;
+            i += (int32_t)(b & 15u) + 1;
+            if (!(b >> 4) || !o) continue;
+            const uint16_t c = p[b >> 4];
+            if (a < 0) a = 0;
+            if (z > 240) z = 240;
+            for (; a < z; a++) o[a] = c;
+        }
+    }
+}
 
 /* the ground in perspective, r rows of it: a chequered floor to a far point. cw: how wide a square is at the near edge; lo..hi: the columns in light (0..16 across the screen) */
 static float road_s(int32_t r, int32_t R) { return ((float)r + 3.0f) / ((float)R + 2.0f); }      /* how near a row is, up to 1 */
@@ -30,49 +53,6 @@ static void beam(int32_t y, int32_t R, float lane, float cw, uint16_t c)      /*
 {
     const float s0 = road_s(0, R), n = 120.0f + (lane - 8.0f) * cw, f = 120.0f + (lane - 8.0f) * cw * s0;
     line((int32_t)f, y, (int32_t)n, y + R - 1, c); line((int32_t)f, y, (int32_t)n + 1, y + R - 1, c);
-}
-
-/* ---- the car, from behind: seven solids, the far ones first ---- */
-static void solid(const int8_t *q, int kind)           /* z near, far; the same at the top; half widths near and far, foot and top; heights of foot, near top, far top; where it is across. Fiftieths */
-{
-    float p[8][3];
-    for (int i = 0; i < 8; i++) {            /* 0-3 the foot, 4-7 the top; near left, near right, far right, far left */
-        const int top = i >> 2, fz = (i & 3) > 1, right = (i & 3) == 1 || (i & 3) == 2, w = q[4 + top * 2 + fz];
-        see((float)(q[11] + (right ? w : -w)) * 0.02f, (float)(top ? q[9 + fz] : q[8]) * 0.02f, (float)q[top * 2 + fz] * 0.02f, p[i]);
-    }
-    static const uint8_t F[4][4] = {{0, 4, 7, 3}, {1, 5, 6, 2}, {4, 5, 6, 7}, {0, 1, 5, 4}};      /* left, right, top, back */
-    static const uint8_t L[4][4] = {{70, 84, 186, 122}, {16, 20, 34, 24}, {74, 90, 214, 64}, {0, 0, 255, 200}};      /* paint, rubber, glass, stripe */
-    for (int f = 0; f < 4; f++) {
-        const float *a = p[F[f][0]], *b = p[F[f][1]], *c = p[F[f][2]], *d = p[F[f][3]], t = turn(a, b, c);
-        if (f < 2 ? t <= 0.0f : t >= 0.0f) continue;
-        const float x[4] = {a[0], b[0], c[0], d[0]}, y[4] = {a[1], b[1], c[1], d[1]};
-        facet(4, x, y, L[kind][f]);
-    }
-}
-static void car(float x, float y, float size, float yaw, uint32_t lights)
-{
-    static const int8_t P[9][12] = {
-        {30, 60, 30, 60, 9, 9, 9, 9, 0, 22, 22, 45}, {30, 60, 30, 60, 9, 9, 9, 9, 0, 22, 22, -45},      /* front wheels */
-        {-66, 74, -62, 72, 44, 38, 42, 32, 8, 31, 20, 0}, {12, 74, 12, 72, 7, 6, 7, 6, 20, 26, 21, 0},      /* the body and its stripe */
-        {-48, 28, -34, 8, 34, 32, 26, 24, 26, 50, 49, 0}, {-34, 8, -33, 7, 7, 7, 7, 7, 49, 51, 50, 0},      /* the cabin */
-        {-62, -30, -62, -30, 10, 10, 10, 10, 0, 24, 24, 45}, {-62, -30, -62, -30, 10, 10, 10, 10, 0, 24, 24, -45},
-        {-76, -62, -78, -62, 46, 46, 48, 48, 44, 48, 49, 0}};  /* the wing */
-    static const uint8_t KIND[9] = {1, 1, 0, 3, 2, 3, 1, 1, 0};
-    if (dry) { note4((int32_t)(x * 8.0f), (int32_t)(y * 8.0f), (int32_t)(yaw * 999.0f), (int32_t)lights, 3u); return; }
-    for (int32_t i = 0; i < 5; i++) wash((int32_t)(x - size * 0.2f) + i, (int32_t)y - 1 + i / 2, (int32_t)(size * 0.4f) - 2 * i, 1, C_BLACK, 24);      /* its shadow */
-    eye_at(yaw, 0.062f, size, 5.0f, x, y);
-    for (int i = 0; i < 9; i++) {
-        if (i == 8) {                        /* under the wing: the lights */
-            for (int k = -1; k < 2; k += 2) {
-                float a[3], b[3];
-                see((float)k * 0.82f, 0.50f, -1.30f, a); see((float)k * 0.42f, 0.36f, -1.31f, b);
-                const int32_t xa = (int32_t)(k < 0 ? a[0] : b[0]), xb = (int32_t)(k < 0 ? b[0] : a[0]);
-                box(xa, (int32_t)a[1], xb - xa + 1, 3, lights > 20u ? C_WHITE : mixc(HI, ICE, lights + 8u));
-                if (lights > 8u) wash(xa - 2, (int32_t)a[1] - 1, xb - xa + 5, 5, HI, lights / 2u);
-            }
-        }
-        solid(P[i], KIND[i]);
-    }
 }
 
 /* ---- two bodies for the sky: a moon with facets, and a ring ---- */
@@ -149,44 +129,55 @@ static void emblem(int e, int32_t cx, int32_t cy, float r, uint32_t lit, uint16_
     else blob(cx, cy, r * 0.5f, S[e][0], (float)S[e][1] * 0.01f, ph + 0.1f, (float)S[e][2] * 0.01f, mixc(c, C_WHITE, lit));
 }
 
-/* ---- LIVE: the city's lights are the levels, the track runs with the song, the kick shakes the car ---- */
-static void night(int32_t y, int32_t h)      /* a sky with a few stars */
-{
-    gr(0, y, 240, h, C_BLACK, RAW(0, 24, 84));
-    for (uint32_t i = 0; i < 16u; i++) { const uint32_t q = (i + 3u) * 2654435761u; lay((int32_t)(q >> 24) * 240 / 256, y + (int32_t)((q >> 12 & 255u) * (uint32_t)h / 300u), i & 3u ? RAW(60, 110, 190) : ICE, 14u + (q & 15u)); }
-}
+/* ---- LIVE: the city is the levels, the track runs with the song, the kick makes the car jump. Flat colours and outlines; the car and the moon are pictures (sprites.h) ---- */
+#define L_N RAW(2, 5, 20)
+#define L_0 RAW(5, 14, 42)
+#define L_1 RAW(10, 28, 78)
+#define L_2 RAW(18, 54, 136)
+#define L_3 RAW(26, 96, 214)
+#define L_4 RAW(46, 156, 255)
+#define L_5 RAW(120, 216, 255)
+#define L_6 RAW(228, 246, 255)
+#define L_ROAD RAW(9, 14, 34)
 static void draw_track(void)
 {
-    enum { SKY_ = 36, FLR_ = 44 };
+    enum { SKY_ = 37, FLR_ = 45 };
     const uint32_t kick = (uint32_t)lk.flash[0] >> 3;
-    if (dry) { note((uint32_t)(int32_t)(lk.road * 32.0f), kick); note((uint32_t)bd_on << 8 | (uint32_t)lv_cut, (uint32_t)(int32_t)(lk.curve * 128.0f)); for (int i = 0; i < NLM; i++) note((uint32_t)(int32_t)(lk.lv[i] * 26.0f), 9u); return; }
-    night(0, SKY_);
-    for (int i = 0; i < 30; i++) {           /* six towers an engine */
-        const uint32_t q = (uint32_t)(i + 1) * 2654435761u;
-        const float v = lk.lv[i / 6];
-        const int32_t h = 3 + (int32_t)(q >> 29) + (int32_t)(v * (14.0f + (float)(q >> 26 & 7u) * 1.7f)), x = i * 8 + (int32_t)(lk.curve * -14.0f) + 1;
-        const int off = i / 6 < NLM && (lv_mute >> (i / 6) & 1u);
-        gr(x, SKY_ - h, 6, h, off ? RAW(8, 24, 56) : heat((uint32_t)(v * 26.0f) + 4u), RAW(0, 20, 72));
-        if (!off) for (int32_t k = 3; k < h - 1; k += 4) { lay(x + 1 + (k >> 2 & 1), SKY_ - k, ICE, 20); lay(x + 4, SKY_ - k - 1, ICE, 10); }
+    if (dry) { note((uint32_t)(int32_t)(lk.road * 32.0f), kick); note((uint32_t)bd_on << 8 | (uint32_t)lv_cut, (uint32_t)(int32_t)(lk.curve * 128.0f)); note(lv_mute, 3u); for (int i = 0; i < NLM; i++) note((uint32_t)(int32_t)(lk.lv[i] * 26.0f), 9u); return; }
+    cv_rect(0, 0, 240, SKY_, L_0);
+    for (uint32_t i = 0; i < 26u; i++) { const uint32_t q = (i + 3u) * 2654435761u; cv_pset((int32_t)(q >> 24) * 240 / 256, (int32_t)((q >> 12 & 255u) * 26u >> 8), i & 3u ? L_3 : L_6); }
+    spr(&SP_MOON, 186, 3, 0, 0);
+    const int32_t lean = (int32_t)(lk.curve * 12.0f + 20.5f) - 20;
+    for (int32_t i = -1; i < 21; i++) {      /* four towers an engine, and one more at each end for the bends */
+        const int e = i < 0 ? 0 : i > 19 ? 4 : (int)i >> 2, off = lv_mute >> e & 1u;
+        const uint32_t q = (uint32_t)(i + 2) * 2654435761u;
+        const int32_t h = 5 + (int32_t)(q >> 29) + (off ? 0 : (int32_t)(lk.lv[e] * (14.0f + (float)(q >> 26 & 7u)))), x = i * 12 - lean, y = SKY_ - h;
+        cv_rect(x, y, 11, h, L_N);
+        cv_rect(x + 1, y + 1, 9, h - 1, off ? L_0 : i & 1 ? L_1 : L_2);
+        cv_rect(x + 1, y + 1, 9, 1, off ? L_1 : i & 1 ? L_4 : L_5);
+        for (int32_t k = 0, wy = SKY_ - 4; wy > y + 2; k++, wy -= 4)      /* the windows stay where they are: a tower grows over them */
+            for (int32_t j = 0; j < 3; j++) { const uint32_t w = (q >> 3) + (uint32_t)(k * 13 + j * 7); if (w % 5u < 3u) cv_rect(x + 2 + j * 3, wy, 1, 2, off ? L_1 : w % 3u ? L_6 : L_4); }
     }
-    box(0, SKY_, 240, 1, HI);
-    road(SKY_ + 1, FLR_, lk.curve, 26.0f, lk.road, 0.0f, 0.0f);
-    for (int32_t r = 0; r < FLR_; r++) {        /* the asphalt, its kerbs and its line */
-        const float s = road_s(r, FLR_), c = road_c(s, lk.curve), v = 2.2f / s + lk.road;
-        const int32_t w = (int32_t)(78.0f * s), x = (int32_t)c, y = SKY_ + 1 + r, k = 1 + (int32_t)(7.0f * s), odd = (int32_t)(v * 2.0f) & 1;
-        const uint32_t t = (uint32_t)(s * 28.0f);
-        uint16_t o[4];
-        dth(o, RAW(0, 6, 24), RAW(6, 18, 46), (uint32_t)(s * 256.0f), y);
-        row4(x - w, y, 2 * w, o);
-        const uint16_t kc = mixc(RAW(0, 20, 70), odd ? ICE : HI, t);
-        cv_rect(x - w - k, y, k, 1, kc); cv_rect(x + w, y, k, 1, kc);
-        if (!((int32_t)v & 1)) cv_rect(x - k / 4, y, 1 + k / 3, 1, mixc(RAW(0, 20, 70), ICE, t));
+    cv_rect(0, SKY_, 240, 1, L_5);
+    for (int32_t r = 0; r < FLR_; r++) {     /* the grass in bands, the asphalt, its kerbs and its line */
+        const float s = road_s(r, FLR_), v = 2.2f / s + lk.road;
+        const int32_t c = (int32_t)road_c(s, lk.curve), w = (int32_t)(84.0f * s), y = SKY_ + 1 + r, k = 1 + (int32_t)(8.0f * s), odd = (int32_t)(v * 2.0f) & 1;
+        const int far_ = s < 0.24f;
+        cv_rect(0, y, 240, 1, (int32_t)v & 1 ? L_1 : RAW(7, 20, 60));
+        cv_rect(c - w - k, y, 2 * (w + k) + 1, 1, odd && !far_ ? L_6 : L_3);
+        cv_rect(c - w, y, 2 * w + 1, 1, L_ROAD);
+        if (far_) continue;
+        cv_rect(c - w + 1 + k / 3, y, 1 + k / 5, 1, L_5); cv_rect(c + w - 1 - k / 3 - k / 5, y, 1 + k / 5, 1, L_5);
+        if (!((int32_t)v & 1)) cv_rect(c - k / 3, y, 1 + 2 * (k / 3), 1, L_6);
     }
     if (bd_on)                               /* a build-up: the speed shows */
-        for (uint32_t i = 0; i < 4u + (uint32_t)(bd_p * 16.0f); i++) {
+        for (uint32_t i = 0; i < 4u + (uint32_t)(bd_p * 14.0f); i++) {
             const uint32_t q = (i + 1u + (plat_ms() / 50u) * 31u) * 2654435761u;
-            const float a = (float)(q >> 22) / 1024.0f, dx = fm_sin_turns(FRAC(a + 0.25f)), dy = fm_sin_turns(a), r0 = 40.0f + (float)(q & 63u);
-            line(120 + (int32_t)(dx * r0 * 1.6f), SKY_ + (int32_t)(dy * r0 * 0.6f), 120 + (int32_t)(dx * (r0 + 26.0f) * 1.6f), SKY_ + (int32_t)(dy * (r0 + 26.0f) * 0.6f), i & 1u ? HI : ICE);
+            const float a = (float)(q >> 22) / 1024.0f, dx = fm_sin_turns(FRAC(a + 0.25f)), dy = fm_sin_turns(a), r0 = 46.0f + (float)(q & 63u);
+            line(120 + (int32_t)(dx * r0 * 1.5f), 42 + (int32_t)(dy * r0 * 0.5f), 120 + (int32_t)(dx * (r0 + 24.0f) * 1.5f), 42 + (int32_t)(dy * (r0 + 24.0f) * 0.5f), i & 1u ? L_4 : L_5);
         }
-    car(120.0f + lk.curve * 16.0f, 72.0f - (float)kick * 0.09f, 132.0f, lk.curve * 0.035f, lv_cut ? 32u : kick);
+    const int32_t x = 120 + (int32_t)(lk.curve * 16.0f + 20.5f) - 20, y = 79 - (int32_t)kick / 10;
+    cv_rect(x - 34, 78, 69, 4, L_N); cv_rect(x - 37, 79, 75, 2, L_N);      /* its shadow */
+    spr(&SP_CAR, x - 37, y - 37, 0, 0);
+    if (lv_cut || kick > 14u) { cv_rect(x - 29, y - 18, 15, 3, C_WHITE); cv_rect(x + 15, y - 18, 15, 3, C_WHITE); }
 }

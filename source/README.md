@@ -17,8 +17,9 @@ Tested on a real FM-1 (1.9.8, December 2026). CPU PEAK and DROPOUTS are on GLO, 
 - **Sound first**: the sound is worked out in the interrupt and the picture in what is left. A strip of the screen is drawn only when something on it has
   changed, up to 25 times a second, 15 and then 10 as the processor fills up, and the keys are read between one strip and the next. A guard measures every audio block: when one takes nearly all its time, or 85 % on average, the pads get
   a step simpler, and come back when it is calm. GLO, last page: CPU, DROPOUTS, GUARD.
-- **The screens** (`app/look.h` draws, `app/scenes.h` holds the solids and the track, `app/screens.h` the pages): blues on black, shades made of dots, flat
-  panels, small stars for markers. LIVE is a track at night: the city's lights are the five engines' levels, the car jumps with the kick, a build-up shows its speed.
+- **The screens** (`app/look.h` draws, `app/scenes.h` holds the track and the shapes, `app/screens.h` the pages): blues on black, shades made of dots, flat
+  panels, small stars for markers. LIVE is a track at night, in flat colours and outlines: the city's towers are the five engines' levels, the car jumps with the kick, a build-up shows its speed (the car
+  and the moon are in `app/sprites.h`, made by `sketch/gen_live.py`).
   DRUMS has a shape for each sound, round for the 808 and sharp for the 909, that opens as it hits. On BREAK the wave is the skyline and the floor has a lane a
   slice. PADS draws the chord as a constellation under its keys, by a moon; BASS its last notes, by a ring. FX has a sign for each effect. The titles are in
   Tektur.
